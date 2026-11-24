@@ -1,10 +1,8 @@
 <aside class="col-md-3 col-lg-2 px-0 sidebar d-flex flex-column">
     <div class="d-none d-md-flex align-items-center gap-2 px-4 py-4 text-white">
-        <div class="brand-mark rounded-3 d-flex align-items-center justify-content-center">
-            <i class="bi bi-buildings fs-5"></i>
-        </div>
         <div>
-            <div class="fw-bold brand-name">PT CGY</div>
+            <img src="{{ asset('images/logo.png') }}" alt="PT Cakrawala Global Yaksa" class="company-logo rounded-circle" style="width: 30px; height: 30px;">
+            <span class="fw-bold fs-5 px-2">PT. CGY</span>
         </div>
     </div>
 
