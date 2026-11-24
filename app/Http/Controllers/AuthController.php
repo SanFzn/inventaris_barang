@@ -12,7 +12,7 @@ class AuthController extends Controller
     // Tampilkan form login
     public function showLoginForm()
     {
-        return view('login');
+        return view('Login');
     }
 
     public function showRegisterForm()

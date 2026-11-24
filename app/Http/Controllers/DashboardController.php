@@ -32,7 +32,7 @@ class DashboardController extends Controller
             ->count();
         $userPeminjamanSelesai = $user->peminjaman()->where('status_pinjam', 'dikembalikan')->count();
 
-        return view('dashboard', [
+        return view('Dashboard', [
             'totalBarang'           => Barang::count(),
             'barangTersedia'        => Barang::where('status', 'tersedia')->count(),
             'barangDipinjam'        => Barang::where('status', 'dipinjam')->count(),
