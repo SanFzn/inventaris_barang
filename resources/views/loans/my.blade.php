@@ -215,7 +215,7 @@
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
-                        <button type="submit" class="btn btn-primary" @disabled($barangTersedia->isEmpty())><i class="bi bi-send me-1"></i>Kirim Pengajuan</button>
+                        <button type="submit" class="btn btn-primary" {{ $barangTersedia->isEmpty() ? 'disabled' : '' }}><i class="bi bi-send me-1"></i>Kirim Pengajuan</button>
                     </div>
                 </form>
             </div>

@@ -283,7 +283,7 @@
                                                         <h3 class="h6 fw-bold text-dark mb-1 text-truncate" title="{{ $barang->nama_barang }}">
                                                             {{ $barang->nama_barang }}
                                                         </h3>
-                                                        
+
                                                         <div class="d-flex align-items-center gap-2 text-muted small mb-2 flex-wrap" style="font-size: 0.8rem;">
                                                             <span class="d-inline-flex align-items-center gap-1 text-truncate">
                                                                 <i class="bi bi-tag text-primary"></i> {{ $barang->kategori->nama_kategori ?? 'Umum' }}
@@ -353,7 +353,7 @@
                         </div>
 
                         @if (Auth::user()->role === 'admin')
-                            <div class="col-lg-4">
+                            <div class="col-lg-4 dashboard-quick-actions-panel">
                                 <div class="card content-card h-100">
                                     <div class="card-body p-4">
                                         <h2 class="h5 fw-bold mb-1">Aksi Cepat</h2>
@@ -361,7 +361,7 @@
                                         <div class="quick-actions">
                                             <a class="quick-action" href="#newAssetModal" data-bs-toggle="modal">
                                                 <i class="bi bi-plus-circle"></i>
-                                                <span class="small fw-semibold text-center">Tambah Aset</span>  
+                                                <span class="small fw-semibold text-center">Tambah Aset</span>
                                             </a>
                                             <a class="quick-action" href="#scanQrModal" data-bs-toggle="modal">
                                                 <i class="bi bi-qr-code-scan"></i>
@@ -379,6 +379,40 @@
                     </section>
                 </div>
             </main>
+        </div>
+
+        @if (Auth::user()->role === 'admin')
+            <div class="tablet-quick-actions dropup">
+                <button class="quick-actions-fab-button" type="button" id="tabletQuickActionsToggle"
+                    data-bs-toggle="dropdown" aria-expanded="false" aria-label="Buka aksi cepat" title="Aksi cepat">
+                    <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                </button>
+                <div class="dropdown-menu dropdown-menu-end" aria-labelledby="tabletQuickActionsToggle">
+                    <a class="dropdown-item" href="#newAssetModal" data-bs-toggle="modal">
+                        <i class="bi bi-plus-circle me-2"></i>Tambah Aset
+                    </a>
+                    <a class="dropdown-item" href="#scanQrModal" data-bs-toggle="modal">
+                        <i class="bi bi-qr-code-scan me-2"></i>Pindai QR
+                    </a>
+                    <a class="dropdown-item" href="{{ route('qr.labels') }}">
+                        <i class="bi bi-printer me-2"></i>Cetak Label QR
+                    </a>
+                </div>
+            </div>
+        @endif
+
+        <div class="mobile-primary-action">
+            @if (Auth::user()->role === 'admin')
+                <button class="quick-actions-fab-button" type="button" data-bs-toggle="modal"
+                    data-bs-target="#newAssetModal" aria-label="Tambah barang" title="Tambah barang">
+                    <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                </button>
+            @else
+                <button class="quick-actions-fab-button" type="button" data-bs-toggle="modal"
+                    data-bs-target="#borrowAssetModal" aria-label="Pinjam barang" title="Pinjam barang">
+                    <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+                </button>
+            @endif
         </div>
 
     <div class="modal fade" id="borrowAssetModal" tabindex="-1" aria-labelledby="borrowAssetModalLabel" aria-hidden="true">
@@ -413,7 +447,7 @@
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
-                        <button type="submit" class="btn btn-primary" @disabled($barangUntukDipinjam->isEmpty())><i class="bi bi-send me-1"></i>Kirim Pengajuan</button>
+                        <button type="submit" class="btn btn-primary" {{ $barangUntukDipinjam->isEmpty() ? 'disabled' : '' }}><i class="bi bi-send me-1"></i>Kirim Pengajuan</button>
                     </div>
                 </form>
             </div>

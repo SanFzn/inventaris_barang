@@ -1,9 +1,15 @@
 <header class="topbar border-bottom px-4 py-3 d-flex align-items-center justify-content-between">
     <div class="navbar-left d-flex align-items-center gap-3">
-        <a href="{{ route('dashboard') }}" class="navbar-brand fw-bold mb-0"><i class="bi bi-box-seam fs-5 text-primary"></i>Inventaris Barang</a>
+        <button type="button" class="btn btn-light d-md-none mobile-nav-toggle"
+            data-bs-toggle="collapse" data-bs-target="#appSidebar"
+            aria-controls="appSidebar" aria-expanded="false" aria-label="Menu navigasi">
+            <i class="bi bi-list fs-5" aria-hidden="true"></i>
+        </button>
+        <a href="{{ route('dashboard') }}" class="navbar-brand fw-bold mb-0">
+            <i class="bi bi-box-seam fs-5 text-primary"></i>Inventaris Barang
+        </a>
     </div>
     <div class="d-flex align-items-center gap-2 gap-lg-3 flex-wrap justify-content-end">
-       
         <a class="btn btn-light btn-sm bg-white position-relative" href="{{ route('notifications.index') }}" aria-label="Buka pusat notifikasi" title="Pusat notifikasi">
             <i class="bi bi-bell"></i>
             @if (($notificationUnreadCount ?? 0) > 0)

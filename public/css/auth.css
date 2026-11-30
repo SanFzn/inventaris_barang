@@ -1,6 +1,10 @@
-/* ==========================================================================
-   Authentication Styles
-   ========================================================================== */
+:root {
+    --blue: #246bfd;
+    --dark-blue: #233947;
+    --soft-blue: #a0c4ff;
+    --canvas: #f6f8fc;
+    --white: #fff;
+}
 
 .logout-toast {
     position: fixed;
@@ -16,8 +20,8 @@
     min-width: 320px;
     min-height: 100vh;
     margin: 0;
-    color: #233947;
-    background: #f5f7f7;
+    color: var(--dark-blue);
+    background: var(--canvas);
     font-family: Inter, "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
@@ -47,8 +51,8 @@
     flex-direction: column;
     overflow: hidden;
     padding: 38px clamp(36px, 6vw, 88px) 34px;
-    color: #fff;
-    background: #263d49;
+    color: var(--white);
+    background: var(--dark-blue);
 }
 
 .company-photo,
@@ -84,7 +88,7 @@
 }
 
 .company-brand:hover {
-    color: #fff;
+    color: var(--white);
 }
 
 .company-logo {
@@ -131,13 +135,13 @@
     height: 7px;
     flex: 0 0 7px;
     border-radius: 50%;
-    background: #74c8bf;
-    box-shadow: 0 0 0 4px rgba(116, 200, 191, .16);
+    background: var(--dark-blue);
+    box-shadow: 0 0 0 4px var(--soft-blue);
 }
 
 .company-copy h1 {
     margin: 15px 0 12px;
-    color: #fff;
+    color: var(--white);
     font-size: clamp(36px, 4.1vw, 54px);
     font-weight: 680;
     letter-spacing: -.05em;
@@ -145,7 +149,7 @@
 }
 
 .company-copy h1 span {
-    color: #b7e5df;
+    color: var(--soft-blue);
 }
 
 .company-intro {
@@ -174,7 +178,7 @@
 
 .company-info-number {
     padding-top: 1px;
-    color: #a7ddd6;
+    color: var(--soft-blue);
     font-size: 10px;
     font-weight: 700;
     letter-spacing: .04em;
@@ -182,7 +186,7 @@
 
 .company-info h2 {
     margin: 0 0 7px;
-    color: #fff;
+    color: var(--white);
     font-size: 12px;
     font-weight: 700;
 }
@@ -204,7 +208,7 @@
     overflow: hidden;
     padding: 42px clamp(34px, 5vw, 76px) 27px;
     background:
-        radial-gradient(ellipse at 100% 0%, rgba(207, 231, 228, .42), transparent 38%),
+        radial-gradient(ellipse at 100% 0%, var(--dark-blue), transparent 38%),
         #f6f8f7;
 }
 
@@ -214,7 +218,7 @@
     right: 0;
     width: 1px;
     height: 100%;
-    background: linear-gradient(transparent, rgba(52, 124, 128, .18), transparent);
+    background: linear-gradient(transparent, var(--blue), transparent);
 }
 
 .login-content {
@@ -231,7 +235,7 @@
 
 .login-kicker {
     margin-bottom: 15px;
-    color: #4a7778;
+    color: var(--dark-blue);
 }
 
 .login-heading h2 {
@@ -245,7 +249,7 @@
 
 .login-heading p {
     margin: 0;
-    color: #71838b;
+    color: var(--dark-blue);
     font-size: 13px;
     line-height: 1.7;
 }
@@ -275,7 +279,7 @@
 .form-field label {
     display: block;
     margin: 0 0 8px;
-    color: #445d68;
+    color: var(--dark-blue);
     font-size: 12px;
     font-weight: 650;
 }
@@ -290,7 +294,7 @@
     position: absolute;
     left: 1px;
     z-index: 1;
-    color: #7d969c;
+    color: var(--dark-blue);
     font-size: 16px;
     pointer-events: none;
 }
@@ -302,7 +306,7 @@
     color: #203b49;
     background: transparent;
     border: 0;
-    border-bottom: 1px solid #c8d3d4;
+    border-bottom: 1px solid var(--soft-blue);
     border-radius: 0;
     outline: none;
     font: inherit;
@@ -315,8 +319,8 @@
 }
 
 .input-shell input:focus {
-    border-bottom-color: #428b88;
-    box-shadow: 0 1px 0 #428b88;
+    border-bottom-color: var(--dark-blue);
+    box-shadow: 0 1px 0 var(--blue);
 }
 
 .password-shell input {
@@ -330,7 +334,7 @@
     width: 38px;
     height: 38px;
     place-items: center;
-    color: #7d969c;
+    color: var(--soft-blue);
     background: transparent;
     border: 0;
     border-radius: 50%;
@@ -340,8 +344,8 @@
 
 .password-toggle:hover,
 .password-toggle:focus-visible {
-    color: #347b79;
-    background: rgba(52, 123, 121, .08);
+    color: var(--blue);
+    background: var(--canvas);
     outline: none;
 }
 
@@ -353,9 +357,9 @@
     width: 100%;
     min-height: 50px;
     margin-top: 5px;
-    color: #fff;
-    background: #3e7979;
-    border: 1px solid #3e7979;
+    color: var(--white);
+    background: var(--blue);
+    border: 1px solid var(--blue);
     border-radius: 6px;
     font: inherit;
     font-size: 13px;
@@ -365,13 +369,13 @@
 
 .login-submit:hover {
     color: #fff;
-    background: #326968;
-    border-color: #326968;
+    background: var(--blue);
+    border-color: var(--blue);
     transform: translateY(-1px);
 }
 
 .login-submit:focus-visible {
-    outline: 3px solid rgba(62, 121, 121, .22);
+    outline: 3px solid var(--blue);
     outline-offset: 3px;
 }
 
@@ -390,12 +394,12 @@
     justify-content: center;
     gap: 8px;
     margin-top: 22px;
-    color: #829196;
+    color: var(--dark-blue);
     font-size: 10px;
 }
 
 .login-security i {
-    color: #548d89;
+    color: var(--dark-blue);
     font-size: 13px;
 }
 
@@ -407,7 +411,7 @@
     justify-content: space-between;
     gap: 10px;
     padding-top: 24px;
-    color: #8c999d;
+    color: var(--dark-blue);
     font-size: 10px;
 }
 
