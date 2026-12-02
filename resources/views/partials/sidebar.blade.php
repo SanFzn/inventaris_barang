@@ -2,7 +2,7 @@
     <div class="d-none d-md-flex align-items-center gap-2 px-4 py-4 text-white">
         <div>
             <img src="{{ asset('images/logo.png') }}" alt="PT Cakrawala Global Yaksa" class="company-logo rounded-circle" style="width: 30px; height: 30px;">
-            <span class="fw-bold fs-5 px-2">PT. CGY</span>
+            <span class="fw-bold fs-6 px-2">PT. CGY</span>
         </div>
     </div>
 

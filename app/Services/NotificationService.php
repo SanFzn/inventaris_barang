@@ -7,6 +7,7 @@ use App\Models\Peminjaman;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 class NotificationService
 {
@@ -16,12 +17,15 @@ class NotificationService
     public function getNotifications(?User $user = null): Collection
     {
         $notifications = collect();
-        $readIds = session('read_notifications', []);
 
         if (!$user) {
             return $notifications;
         }
 
+        $readIds = DB::table('notification_reads')
+            ->where('id_user', $user->id_user)
+            ->pluck('notification_id')
+            ->all();
         $isAdmin = $user->role === 'admin';
 
         // 1. Pending Loans (Menunggu Persetujuan)
@@ -148,13 +152,13 @@ class NotificationService
     /**
      * Mark a specific notification as read.
      */
-    public function markAsRead(string $notificationId): void
+    public function markAsRead(User $user, string $notificationId): void
     {
-        $readIds = session('read_notifications', []);
-        if (!in_array($notificationId, $readIds)) {
-            $readIds[] = $notificationId;
-            session(['read_notifications' => $readIds]);
-        }
+        DB::table('notification_reads')->insertOrIgnore([
+            'id_user' => $user->id_user,
+            'notification_id' => $notificationId,
+            'read_at' => now(),
+        ]);
     }
 
     /**
@@ -162,8 +166,22 @@ class NotificationService
      */
     public function markAllAsRead(?User $user = null): void
     {
-        $allIds = $this->getNotifications($user)->pluck('id')->all();
-        session(['read_notifications' => $allIds]);
+        if (!$user) {
+            return;
+        }
+
+        $readAt = now();
+        $reads = $this->getNotifications($user)
+            ->map(fn ($notification) => [
+                'id_user' => $user->id_user,
+                'notification_id' => $notification['id'],
+                'read_at' => $readAt,
+            ])
+            ->all();
+
+        if ($reads) {
+            DB::table('notification_reads')->insertOrIgnore($reads);
+        }
     }
 
     private function formatTime($time): string

@@ -34,7 +34,7 @@ class NotificationController extends Controller
      */
     public function markAsRead(Request $request, string $id)
     {
-        $this->notificationService->markAsRead($id);
+        $this->notificationService->markAsRead($request->user(), $id);
         $unreadCount = $this->notificationService->getUnreadCount($request->user());
 
         if ($request->expectsJson() || $request->ajax()) {

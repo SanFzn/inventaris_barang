@@ -28,89 +28,231 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     const modalElement = document.getElementById('scanQrModal');
-    if (!modalElement || typeof Html5Qrcode === 'undefined') return;
+    if (modalElement) {
+        const lookupUrl = modalElement.dataset.lookupUrl;
+        const dashboardStatus = document.getElementById('dashboard-scan-status');
+        const dashboardResult = document.getElementById('dashboard-scan-result');
+        const dashboardCameraButton = document.getElementById('dashboard-camera-button');
+        const dashboardPhotoButton = document.getElementById('dashboard-photo-button');
+        const dashboardPhotoInput = document.getElementById('dashboard-photo-input');
+        let dashboardReader = null;
+        let dashboardCameraRunning = false;
+        let dashboardReaderRendered = false;
+        let dashboardScanHandled = false;
 
-    const generateUrlTemplate = modalElement.dataset.generateUrl || '/qr/generate/:code';
-    const baseUrl = generateUrlTemplate.replace(':code', '');
-    const dashboardReader = new Html5Qrcode('dashboard-qr-reader');
-    const dashboardStatus = document.getElementById('dashboard-scan-status');
-    const dashboardResult = document.getElementById('dashboard-scan-result');
-    const dashboardCameraButton = document.getElementById('dashboard-camera-button');
-    const dashboardPhotoButton = document.getElementById('dashboard-photo-button');
-    const dashboardPhotoInput = document.getElementById('dashboard-photo-input');
-    let dashboardCameraRunning = false;
+        function setDashboardStatus(message, type = 'secondary') {
+            dashboardStatus.className = `alert alert-${type} mt-3`;
+            dashboardStatus.textContent = message;
+        }
 
-    function setDashboardStatus(message, type = 'secondary') {
-        dashboardStatus.className = `alert alert-${type} mt-3`;
-        dashboardStatus.textContent = message;
+        function getCameraErrorMessage(error) {
+            if (window.isSecureContext === false) {
+                return 'Kamera membutuhkan koneksi aman. Buka aplikasi melalui HTTPS atau localhost.';
+            }
+
+            switch (error?.name) {
+                case 'NotAllowedError':
+                case 'PermissionDeniedError':
+                    return 'Izin kamera ditolak. Izinkan akses kamera di pengaturan browser, lalu coba lagi.';
+                case 'NotFoundError':
+                case 'DevicesNotFoundError':
+                    return 'Kamera tidak ditemukan. Periksa apakah perangkat memiliki kamera yang berfungsi.';
+                case 'NotReadableError':
+                case 'TrackStartError':
+                    return 'Kamera sedang digunakan aplikasi lain. Tutup aplikasi tersebut, lalu coba lagi.';
+                case 'OverconstrainedError':
+                case 'ConstraintNotSatisfiedError':
+                    return 'Kamera tidak mendukung mode yang diminta. Coba pilih Foto atau kamera lain.';
+                default: {
+                    const detail = error?.message || String(error);
+                    return `Kamera gagal dibuka: ${detail}. Periksa izin browser dan gunakan HTTPS atau localhost.`;
+                }
+            }
+        }
+
+        function setDashboardAssetDetails(barang) {
+            const statusLabels = {
+                tersedia: 'Tersedia',
+                dipinjam: 'Dipinjam',
+                rusak: 'Rusak',
+                maintenance: 'Maintenance',
+            };
+            const statusClasses = {
+                tersedia: 'bg-success',
+                dipinjam: 'bg-warning text-dark',
+                rusak: 'bg-danger',
+                maintenance: 'bg-secondary',
+            };
+            const status = barang.status || '';
+            const statusBadge = document.getElementById('dashboard-scan-asset-status');
+
+            statusBadge.textContent = statusLabels[status] || status || 'Status tidak diketahui';
+            statusBadge.className = `badge mb-2 ${statusClasses[status] || 'bg-secondary'}`;
+            document.getElementById('dashboard-scan-image').src = barang.gambar;
+            document.getElementById('dashboard-scan-image').alt = `Foto ${barang.nama_barang}`;
+            document.getElementById('dashboard-scan-name').textContent = barang.nama_barang;
+            document.getElementById('dashboard-scan-code').textContent = barang.kode_barang;
+            document.getElementById('dashboard-scan-category').textContent = barang.kategori;
+            document.getElementById('dashboard-scan-location').textContent = barang.lokasi;
+            document.getElementById('dashboard-scan-date').textContent = barang.tanggal_pembelian;
+            document.getElementById('dashboard-scan-price').textContent = barang.harga;
+            document.getElementById('dashboard-scan-specification').textContent = barang.spesifikasi;
+            dashboardResult.classList.remove('d-none');
+        }
+
+        async function showDashboardAsset(decodedText) {
+            const code = decodedText.trim();
+            dashboardResult.classList.add('d-none');
+            if (!code) {
+                setDashboardStatus('QR tidak berisi kode barang yang valid.', 'warning');
+                return;
+            }
+            setDashboardStatus('QR terbaca. Mencari data barang...', 'info');
+
+            try {
+                const response = await fetch(`${lookupUrl}?code=${encodeURIComponent(code)}`, {
+                    headers: { Accept: 'application/json' },
+                    credentials: 'same-origin',
+                });
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.message || 'Data barang tidak dapat ditemukan.');
+                }
+
+                setDashboardAssetDetails(data);
+                setDashboardStatus('Detail barang berhasil dimuat.', 'success');
+            } catch (error) {
+                const message = error instanceof TypeError
+                    ? 'Tidak dapat terhubung ke server. Periksa koneksi internet, lalu coba lagi.'
+                    : error.message || 'Detail barang gagal dimuat.';
+                setDashboardStatus(message, 'danger');
+            }
+        }
+
+        if (typeof Html5Qrcode === 'undefined') {
+            setDashboardStatus('Pemindai QR tidak termuat. Periksa koneksi internet, lalu muat ulang halaman.', 'danger');
+            dashboardCameraButton.disabled = true;
+            dashboardPhotoButton.disabled = true;
+        } else {
+            dashboardReader = new Html5Qrcode('dashboard-qr-reader');
+
+            async function stopDashboardCamera() {
+                if (!dashboardCameraRunning) return;
+
+                await dashboardReader.stop();
+                dashboardCameraRunning = false;
+                dashboardCameraButton.innerHTML = '<i class="bi bi-camera me-1"></i>Buka Kamera';
+                dashboardReader.clear();
+                dashboardReaderRendered = false;
+            }
+
+            async function handleDashboardScan(decodedText) {
+                if (dashboardScanHandled) return;
+                dashboardScanHandled = true;
+
+                if (dashboardCameraRunning) {
+                    try {
+                        await stopDashboardCamera();
+                    } catch (error) {
+                        setDashboardStatus(`QR terbaca, tetapi kamera gagal dihentikan: ${error.message || error}`, 'warning');
+                    }
+                }
+
+                await showDashboardAsset(decodedText);
+            }
+
+            dashboardCameraButton.addEventListener('click', async () => {
+                if (dashboardCameraRunning) {
+                    try {
+                        await stopDashboardCamera();
+                        setDashboardStatus('Kamera ditutup.', 'secondary');
+                    } catch (error) {
+                        setDashboardStatus(`Kamera gagal dihentikan: ${error.message || error}`, 'danger');
+                    }
+                    return;
+                }
+
+                if (window.isSecureContext === false || !navigator.mediaDevices?.getUserMedia) {
+                    setDashboardStatus('Kamera membutuhkan HTTPS atau localhost. Buka aplikasi melalui koneksi aman.', 'danger');
+                    return;
+                }
+
+                dashboardResult.classList.add('d-none');
+                setDashboardStatus('Meminta izin kamera...', 'info');
+                dashboardScanHandled = false;
+
+                try {
+                    const cameras = await Html5Qrcode.getCameras();
+                    if (!cameras.length) {
+                        const error = new Error('Tidak ada kamera yang tersedia.');
+                        error.name = 'NotFoundError';
+                        throw error;
+                    }
+
+                    const backCamera = cameras.find((camera) => /back|rear|environment|belakang/i.test(camera.label || ''));
+                    const cameraWithLabel = cameras.find((camera) => camera.label);
+                    const cameraInput = backCamera
+                        ? backCamera.id
+                        : cameraWithLabel
+                            ? cameraWithLabel.id
+                            : { facingMode: 'environment' };
+
+                    await dashboardReader.start(
+                        cameraInput,
+                        { fps: 10, qrbox: { width: 220, height: 220 } },
+                        handleDashboardScan,
+                        () => {}
+                    );
+                    dashboardCameraRunning = true;
+                    dashboardReaderRendered = true;
+                    dashboardCameraButton.innerHTML = '<i class="bi bi-camera-fill me-1"></i>Kamera Aktif';
+                    setDashboardStatus('Arahkan kamera ke kode QR.', 'info');
+                } catch (error) {
+                    setDashboardStatus(getCameraErrorMessage(error), 'danger');
+                }
+            });
+
+            dashboardPhotoButton.addEventListener('click', () => dashboardPhotoInput.click());
+            dashboardPhotoInput.addEventListener('change', async (event) => {
+                const file = event.target.files[0];
+                if (!file) return;
+
+                dashboardResult.classList.add('d-none');
+                dashboardScanHandled = false;
+                setDashboardStatus('Membaca QR dari foto...', 'info');
+                try {
+                    if (dashboardCameraRunning) {
+                        await stopDashboardCamera();
+                    } else if (dashboardReaderRendered) {
+                        dashboardReader.clear();
+                        dashboardReaderRendered = false;
+                    }
+                    const decodedText = await dashboardReader.scanFile(file, false);
+                    await handleDashboardScan(decodedText);
+                } catch (error) {
+                    setDashboardStatus(error.message || 'Kode QR tidak ditemukan pada foto.', 'warning');
+                }
+                dashboardPhotoInput.value = '';
+            });
+
+            modalElement.addEventListener('hidden.bs.modal', async () => {
+                let cameraStopError = null;
+                try {
+                    await stopDashboardCamera();
+                } catch (error) {
+                    cameraStopError = error;
+                }
+
+                dashboardResult.classList.add('d-none');
+                if (cameraStopError) {
+                    setDashboardStatus(`Kamera gagal dihentikan: ${cameraStopError.message || cameraStopError}`, 'danger');
+                } else {
+                    dashboardStatus.className = 'alert alert-secondary d-none mt-3';
+                }
+            });
+        }
     }
-
-    function setDashboardResult(decodedText) {
-        dashboardResult.className = 'alert alert-success mt-3 text-center';
-        dashboardResult.innerHTML = `
-            <div class="d-flex flex-column align-items-center">
-                <img src="${baseUrl}${encodeURIComponent(decodedText)}" alt="QR Code" class="bg-white p-2 rounded border shadow-sm mb-2" style="width: 100px; height: 100px; object-fit: contain;">
-                <div><strong>QR terbaca:</strong> <span class="text-break">${decodedText}</span></div>
-            </div>
-        `;
-    }
-
-    function handleDashboardScan(decodedText) {
-        if (dashboardCameraRunning) {
-            dashboardReader.stop().then(() => {
-                try { dashboardReader.clear(); } catch (e) { }
-            }).catch(() => { });
-            dashboardCameraRunning = false;
-            dashboardCameraButton.innerHTML = '<i class="bi bi-camera me-1"></i>Buka Kamera';
-        }
-        setDashboardResult(decodedText);
-        setDashboardStatus('Pemindaian selesai.', 'success');
-    }
-
-    dashboardCameraButton.addEventListener('click', async () => {
-        if (dashboardCameraRunning) return;
-        try { dashboardReader.clear(); } catch (e) { }
-        setDashboardStatus('Meminta izin kamera...', 'info');
-        try {
-            await dashboardReader.start(
-                { facingMode: 'environment' },
-                { fps: 10, qrbox: { width: 220, height: 220 } },
-                handleDashboardScan,
-                () => { }
-            );
-            dashboardCameraRunning = true;
-            dashboardCameraButton.innerHTML = '<i class="bi bi-camera-fill me-1"></i>Kamera Aktif';
-            setDashboardStatus('Arahkan kamera ke kode QR.', 'info');
-        } catch (error) {
-            setDashboardStatus('Kamera tidak dapat dibuka. Gunakan Foto atau periksa izin browser.', 'danger');
-        }
-    });
-
-    dashboardPhotoButton.addEventListener('click', () => dashboardPhotoInput.click());
-    dashboardPhotoInput.addEventListener('change', async (event) => {
-        const file = event.target.files[0];
-        if (!file) return;
-        try { dashboardReader.clear(); } catch (e) { }
-        setDashboardStatus('Membaca QR dari foto...', 'info');
-        try {
-            setDashboardResult(await dashboardReader.scanFile(file, false));
-            setDashboardStatus('Pemindaian selesai.', 'success');
-        } catch (error) {
-            setDashboardStatus('Kode QR tidak ditemukan pada foto.', 'warning');
-        }
-        dashboardPhotoInput.value = '';
-    });
-
-    modalElement.addEventListener('hidden.bs.modal', () => {
-        if (dashboardCameraRunning) {
-            dashboardReader.stop().catch(() => { });
-            dashboardCameraRunning = false;
-            dashboardCameraButton.innerHTML = '<i class="bi bi-camera me-1"></i>Buka Kamera';
-        }
-        try { dashboardReader.clear(); } catch (e) { }
-        dashboardResult.className = 'alert alert-success d-none mt-3';
-        dashboardStatus.className = 'alert alert-secondary d-none mt-3';
-    });
 
     const loginAlert = document.getElementById('loginAlert');
     if (loginAlert) {

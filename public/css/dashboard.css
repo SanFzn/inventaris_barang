@@ -83,6 +83,143 @@ main {
     transition: background 0.15s ease, color 0.15s ease;
 }
 
+.sidebar-link-label {
+    font-size: 0.9rem;
+}
+
+.detail-asset-modal {
+    overflow: hidden;
+    border-radius: 1rem;
+}
+
+.detail-asset-modal .modal-header {
+    padding: 1.1rem 1.4rem;
+    background: #f7f9fc;
+    border-bottom: 1px solid #e5ebf2;
+}
+
+.detail-asset-modal .modal-title i {
+    display: inline-flex;
+    width: 2rem;
+    height: 2rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.65rem;
+    background: #e8f0ff;
+}
+
+.detail-asset-modal .modal-body {
+    padding: 1.4rem;
+}
+
+.detail-asset-image-frame {
+    display: flex;
+    min-height: 16rem;
+    align-items: center;
+    justify-content: center;
+    padding: 0.4rem;
+    overflow: hidden;
+    border: 1px solid #e5ebf2;
+    border-radius: 0.85rem;
+    background: #f2f6fc;
+}
+
+.detail-asset-image {
+    display: block;
+    width: 100%;
+    height: 16rem;
+    border-radius: 0.6rem;
+    object-fit: cover;
+}
+
+.detail-asset-image--qr {
+    padding: 1.25rem;
+    background: #fff;
+    object-fit: contain;
+}
+
+.detail-asset-heading .badge {
+    margin-bottom: 0.65rem;
+    border-radius: 2rem;
+    font-weight: 600;
+}
+
+#detailAssetName {
+    color: var(--ink);
+    overflow-wrap: anywhere;
+}
+
+#detailAssetCode {
+    display: inline-block;
+    padding: 0.3rem 0.55rem;
+    border-radius: 0.4rem;
+    background: #f2f5f9;
+}
+
+.detail-asset-meta {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+}
+
+.detail-asset-meta-item {
+    display: flex;
+    min-width: 0;
+    align-items: flex-start;
+    gap: 0.6rem;
+    padding: 0.7rem;
+    border-radius: 0.65rem;
+    background: #f7f9fc;
+}
+
+.detail-asset-meta-item > i {
+    margin-top: 0.15rem;
+}
+
+.detail-asset-meta-item > div {
+    min-width: 0;
+}
+
+.detail-asset-meta-label,
+.detail-asset-meta-value {
+    display: block;
+}
+
+.detail-asset-meta-label {
+    margin-bottom: 0.15rem;
+    color: var(--muted);
+    font-size: 0.72rem;
+}
+
+.detail-asset-meta-value {
+    color: var(--ink);
+    font-size: 0.875rem;
+    overflow-wrap: anywhere;
+}
+
+.detail-asset-specification {
+    padding: 0.9rem 1rem;
+    border: 1px solid #e5ebf2;
+    border-radius: 0.75rem;
+    background: #f7f9fc;
+}
+
+.detail-asset-specification-title {
+    margin-bottom: 0.45rem;
+    color: var(--ink);
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+#detailAssetSpec {
+    overflow-wrap: anywhere;
+}
+
+.detail-asset-modal .modal-footer {
+    padding: 0.9rem 1.4rem;
+    border-top: 1px solid #e5ebf2;
+}
+
 .sidebar .nav-link:hover,
 .sidebar .nav-link.active {
     color: #fff;
@@ -274,7 +411,55 @@ main {
     max-width: 360px;
     margin: 0.75rem auto 0;
     font-size: 0.875rem;
-    word-break: break-all;
+    overflow-wrap: anywhere;
+}
+
+.dashboard-scan-image {
+    width: 5rem;
+    height: 5rem;
+    flex-shrink: 0;
+    border-radius: 0.65rem;
+    background: #f2f6fc;
+    object-fit: cover;
+}
+
+.dashboard-scan-asset-heading {
+    min-width: 0;
+}
+
+.dashboard-scan-asset-heading h3 {
+    overflow-wrap: anywhere;
+}
+
+.dashboard-scan-meta {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+}
+
+.dashboard-scan-meta-item {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    padding: 0.55rem 0.65rem;
+    border-radius: 0.55rem;
+    background: #f6f8fc;
+}
+
+.dashboard-scan-meta-label {
+    color: var(--muted);
+    font-size: 0.72rem;
+}
+
+.dashboard-scan-meta-value {
+    color: var(--ink);
+    font-size: 0.82rem;
+    overflow-wrap: anywhere;
+}
+
+.dashboard-scan-specification {
+    padding-top: 0.7rem;
+    border-top: 1px solid #e5ebf2;
 }
 
 /* ==========================================================================
@@ -488,6 +673,14 @@ Responsive Breakpoints: Laptop Resizing, Tablet, Mobile
     .welcome-panel h2 {
         font-size: 1.35rem;
     }
+
+    .detail-asset-image-frame {
+        min-height: 13rem;
+    }
+
+    .detail-asset-image {
+        height: 13rem;
+    }
 }
 
 @media (max-width: 575.98px) {
@@ -501,6 +694,24 @@ Responsive Breakpoints: Laptop Resizing, Tablet, Mobile
 
     .navbar-search {
         display: none;
+    }
+
+    .detail-asset-modal .modal-body {
+        padding: 1rem;
+    }
+
+    .detail-asset-meta {
+        grid-template-columns: 1fr;
+    }
+
+    .detail-asset-modal .modal-header,
+    .detail-asset-modal .modal-footer {
+        padding-right: 1rem;
+        padding-left: 1rem;
+    }
+
+    .dashboard-scan-meta {
+        grid-template-columns: 1fr;
     }
 
     .stats-grid,

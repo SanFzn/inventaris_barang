@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="{{ asset('css/dashboard.css') }}">
     <link rel="stylesheet" href="{{ asset('css/qr.css') }}">
 </head>
-<body class="container-fluid" data-generate-url="{{ route('qr.generate', ':code') }}">
+<body class="container-fluid" data-lookup-url="{{ route('qr.lookup') }}">
     @include('partials.navbar')
 
     <div class="row">
@@ -27,7 +27,6 @@
                     <div class="card-body text-center py-5">
                         <div id="qr-reader" class="mb-3"></div>
                         <div id="scan-status" class="alert alert-secondary d-none" role="status"></div>
-                        <div id="scan-result" class="alert alert-success d-none" role="alert"></div>
                         <div class="d-flex flex-wrap justify-content-center gap-2">
                             <button type="button" class="btn btn-primary" id="start-camera">
                                 <i class="bi bi-camera me-1"></i>Buka Kamera
@@ -43,21 +42,55 @@
         </main>
     </div>
 
-    <!-- Modal untuk hasil upload foto -->
-    <div class="modal fade" id="photoResultModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-sm modal-dialog-centered">
-            <div class="modal-content">
+    <div class="modal fade" id="scanResultModal" tabindex="-1" aria-labelledby="scanResultModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content detail-asset-modal border-0 shadow">
                 <div class="modal-header">
-                    <h5 class="modal-title">Hasil Pemindaian</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <h2 class="modal-title h5 fw-bold" id="scanResultModalLabel"><i class="bi bi-info-circle me-2 text-primary"></i>Detail Barang</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
                 </div>
-                <div class="modal-body text-center">
-                    <div id="modal-qr" style="margin-bottom: 1rem;"></div>
-                    <p class="mb-2"><strong>QR terbaca:</strong></p>
-                    <p id="modal-qr-text" style="word-break: break-all; font-size: 0.875rem; color: #666;"></p>
+                <div class="modal-body">
+                    <div class="row g-3 detail-asset-layout">
+                        <div class="col-md-5">
+                            <div class="detail-asset-image-frame">
+                                <img id="scanAssetImage" src="" alt="" class="detail-asset-image">
+                            </div>
+                        </div>
+                        <div class="col-md-7">
+                            <div class="detail-asset-heading">
+                                <span id="scanAssetStatus" class="badge px-2 py-1"></span>
+                                <h3 id="scanAssetName" class="h4 fw-bold mb-2"></h3>
+                                <p id="scanAssetCode" class="text-muted mb-3 font-monospace small"></p>
+                            </div>
+                            <div class="detail-asset-meta">
+                                <div class="detail-asset-meta-item">
+                                    <i class="bi bi-tag text-primary"></i>
+                                    <div><span class="detail-asset-meta-label">Kategori</span><span id="scanAssetCategory" class="detail-asset-meta-value"></span></div>
+                                </div>
+                                <div class="detail-asset-meta-item">
+                                    <i class="bi bi-geo-alt text-danger"></i>
+                                    <div><span class="detail-asset-meta-label">Lokasi</span><span id="scanAssetLocation" class="detail-asset-meta-value"></span></div>
+                                </div>
+                                <div class="detail-asset-meta-item">
+                                    <i class="bi bi-calendar3 text-success"></i>
+                                    <div><span class="detail-asset-meta-label">Tanggal pembelian</span><span id="scanAssetDate" class="detail-asset-meta-value"></span></div>
+                                </div>
+                                <div class="detail-asset-meta-item">
+                                    <i class="bi bi-cash-coin text-warning"></i>
+                                    <div><span class="detail-asset-meta-label">Harga</span><span id="scanAssetPrice" class="detail-asset-meta-value"></span></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="detail-asset-specification">
+                                <h4 class="detail-asset-specification-title"><i class="bi bi-card-text me-2"></i>Spesifikasi</h4>
+                                <p id="scanAssetSpecification" class="mb-0 text-secondary"></p>
+                            </div>
+                        </div>
+                    </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Tutup</button>
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Tutup</button>
                 </div>
             </div>
         </div>

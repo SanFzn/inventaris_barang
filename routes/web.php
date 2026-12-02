@@ -39,6 +39,7 @@ Route::middleware(['auth'])->group(function () {
     // QR Routes (Protected - semua user)
     Route::prefix('qr')->name('qr.')->group(function () {
         Route::view('/pindai', 'qr.index')->name('index');
+        Route::get('/lookup', [QrController::class, 'lookup'])->name('lookup');
     });
 
     Route::get('/aset', [BarangController::class, 'index'])->name('assets.index');

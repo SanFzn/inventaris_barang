@@ -457,45 +457,48 @@
     {{-- Modal Detail Barang --}}
     <div class="modal fade" id="detailAssetModal" tabindex="-1" aria-labelledby="detailAssetModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-lg">
-            <div class="modal-content border-0 shadow">
+            <div class="modal-content detail-asset-modal border-0 shadow">
                 <div class="modal-header">
                     <h2 class="modal-title h5 fw-bold" id="detailAssetModalLabel"><i class="bi bi-info-circle me-2 text-primary"></i>Detail Barang</h2>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
                 </div>
                 <div class="modal-body">
-                    <div class="row g-3 align-items-center">
-                        <div class="col-md-5 text-center">
-                            <img id="detailAssetImage" src="" alt="Foto Barang" class="img-fluid rounded-3 border shadow-sm bg-light" style="max-height: 240px; width: 100%; object-fit: cover;">
+                    <div class="row g-3 detail-asset-layout">
+                        <div class="col-md-5">
+                            <div class="detail-asset-image-frame">
+                                <img id="detailAssetImage" src="" alt="Foto Barang" class="detail-asset-image">
+                            </div>
                         </div>
                         <div class="col-md-7">
-                            <div class="mb-2">
+                            <div class="detail-asset-heading">
                                 <span id="detailAssetStatus" class="badge bg-success px-2 py-1"></span>
+                                <h3 id="detailAssetName" class="h4 fw-bold mb-2"></h3>
+                                <p id="detailAssetCode" class="text-muted mb-3 font-monospace small"></p>
                             </div>
-                            <h3 id="detailAssetName" class="h4 fw-bold mb-1"></h3>
-                            <p id="detailAssetCode" class="text-muted mb-3 font-monospace small"></p>
-
-                            <div class="small text-muted">
-                                <div class="d-flex align-items-center gap-2 mb-2">
+                            <div class="detail-asset-meta">
+                                <div class="detail-asset-meta-item">
                                     <i class="bi bi-tag text-primary"></i>
-                                    <span id="detailAssetCategory"></span>
+                                    <div><span class="detail-asset-meta-label">Kategori</span><span id="detailAssetCategory" class="detail-asset-meta-value"></span></div>
                                 </div>
-                                <div class="d-flex align-items-center gap-2 mb-2">
+                                <div class="detail-asset-meta-item">
                                     <i class="bi bi-geo-alt text-danger"></i>
-                                    <span id="detailAssetLocation"></span>
+                                    <div><span class="detail-asset-meta-label">Lokasi</span><span id="detailAssetLocation" class="detail-asset-meta-value"></span></div>
                                 </div>
-                                <div class="d-flex align-items-center gap-2 mb-2">
+                                <div class="detail-asset-meta-item">
                                     <i class="bi bi-calendar3 text-success"></i>
-                                    <span id="detailAssetTanggal"></span>
+                                    <div><span class="detail-asset-meta-label">Tanggal pembelian</span><span id="detailAssetTanggal" class="detail-asset-meta-value"></span></div>
                                 </div>
-                                <div class="d-flex align-items-center gap-2 mb-2">
-                                    <i class="bi bi-currency-dollar text-warning"></i>
-                                    <span id="detailAssetPrice"></span>
+                                <div class="detail-asset-meta-item">
+                                    <i class="bi bi-cash-coin text-warning"></i>
+                                    <div><span class="detail-asset-meta-label">Harga</span><span id="detailAssetPrice" class="detail-asset-meta-value"></span></div>
                                 </div>
                             </div>
                         </div>
-                        <div class="col-12 pt-2 border-top">
-                            <label class="form-label fw-semibold">Spesifikasi</label>
-                            <p id="detailAssetSpec" class="mb-0 text-secondary"></p>
+                        <div class="col-12">
+                            <div class="detail-asset-specification">
+                                <h4 class="detail-asset-specification-title"><i class="bi bi-card-text me-2"></i>Spesifikasi</h4>
+                                <p id="detailAssetSpec" class="mb-0 text-secondary"></p>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -530,7 +533,7 @@
         </div>
     </div>
 
-    <div class="modal fade" id="scanQrModal" tabindex="-1" aria-labelledby="scanQrModalLabel" aria-hidden="true" data-generate-url="{{ route('qr.generate', ':code') }}">
+    <div class="modal fade" id="scanQrModal" tabindex="-1" aria-labelledby="scanQrModalLabel" aria-hidden="true" data-lookup-url="{{ route('qr.lookup') }}">
         <div class="modal-dialog modal-dialog-centered" style="max-width: 440px;">
             <div class="modal-content border-0 shadow">
                 <div class="modal-header">
@@ -540,7 +543,40 @@
                 <div class="modal-body text-center p-4">
                     <div id="dashboard-qr-reader"></div>
                     <div id="dashboard-scan-status" class="alert alert-secondary d-none mt-3" role="status"></div>
-                    <div id="dashboard-scan-result" class="alert alert-success d-none mt-3" role="alert"></div>
+                    <section id="dashboard-scan-result" class="d-none mt-3 text-start" aria-live="polite" aria-label="Detail barang hasil pemindaian">
+                        <div class="border rounded-3 bg-white p-3 shadow-sm">
+                            <div class="d-flex align-items-start gap-3">
+                                <img id="dashboard-scan-image" class="dashboard-scan-image" alt="">
+                                <div class="dashboard-scan-asset-heading">
+                                    <span id="dashboard-scan-asset-status" class="badge mb-2"></span>
+                                    <h3 id="dashboard-scan-name" class="h6 fw-bold mb-1"></h3>
+                                    <p id="dashboard-scan-code" class="small text-muted mb-0"></p>
+                                </div>
+                            </div>
+                            <div class="dashboard-scan-meta mt-3">
+                                <div class="dashboard-scan-meta-item">
+                                    <span class="dashboard-scan-meta-label">Kategori</span>
+                                    <span id="dashboard-scan-category" class="dashboard-scan-meta-value"></span>
+                                </div>
+                                <div class="dashboard-scan-meta-item">
+                                    <span class="dashboard-scan-meta-label">Lokasi</span>
+                                    <span id="dashboard-scan-location" class="dashboard-scan-meta-value"></span>
+                                </div>
+                                <div class="dashboard-scan-meta-item">
+                                    <span class="dashboard-scan-meta-label">Tanggal pembelian</span>
+                                    <span id="dashboard-scan-date" class="dashboard-scan-meta-value"></span>
+                                </div>
+                                <div class="dashboard-scan-meta-item">
+                                    <span class="dashboard-scan-meta-label">Harga</span>
+                                    <span id="dashboard-scan-price" class="dashboard-scan-meta-value"></span>
+                                </div>
+                            </div>
+                            <div class="dashboard-scan-specification mt-3">
+                                <span class="dashboard-scan-meta-label">Spesifikasi</span>
+                                <p id="dashboard-scan-specification" class="dashboard-scan-meta-value mb-0"></p>
+                            </div>
+                        </div>
+                    </section>
                     <input type="file" id="dashboard-photo-input" accept="image/*" capture="environment" class="d-none">
                 </div>
                 <div class="modal-footer">

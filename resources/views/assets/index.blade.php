@@ -31,45 +31,49 @@
     @else
         <div class="modal fade" id="detailAssetModal" tabindex="-1" aria-labelledby="detailAssetModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered modal-lg">
-                <div class="modal-content border-0 shadow">
+                <div class="modal-content detail-asset-modal border-0 shadow">
                     <div class="modal-header">
                         <h2 class="modal-title h5 fw-bold" id="detailAssetModalLabel"><i class="bi bi-info-circle me-2 text-info"></i>Detail Barang</h2>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
                     </div>
                     <div class="modal-body">
-                        <div class="row g-3 align-items-center">
-                            <div class="col-md-5 text-center">
-                                <img id="detailAssetImage" src="" alt="QR Barang" class="img-fluid rounded-3 border shadow-sm bg-light" style="max-height: 240px; object-fit: contain;">
+                        <div class="row g-3 detail-asset-layout">
+                            <div class="col-md-5">
+                                <div class="detail-asset-image-frame">
+                                    <img id="detailAssetImage" src="" alt="QR Barang" class="detail-asset-image detail-asset-image--qr">
+                                </div>
                             </div>
                             <div class="col-md-7">
-                                <div class="mb-2">
+                                <div class="detail-asset-heading">
                                     <span id="detailAssetStatus" class="badge bg-success px-2 py-1"></span>
+                                    <h3 id="detailAssetName" class="h4 fw-bold mb-2"></h3>
+                                    <p id="detailAssetCode" class="text-muted mb-3"></p>
                                 </div>
-                                <h3 id="detailAssetName" class="h4 fw-bold mb-2"></h3>
-                                <p id="detailAssetCode" class="text-muted mb-3"></p>
 
-                                <div class="small text-muted">
-                                    <div class="d-flex align-items-center gap-2 mb-2">
+                                <div class="detail-asset-meta">
+                                    <div class="detail-asset-meta-item">
                                         <i class="bi bi-tag text-primary"></i>
-                                        <span id="detailAssetCategory"></span>
+                                        <div><span class="detail-asset-meta-label">Kategori</span><span id="detailAssetCategory" class="detail-asset-meta-value"></span></div>
                                     </div>
-                                    <div class="d-flex align-items-center gap-2 mb-2">
+                                    <div class="detail-asset-meta-item">
                                         <i class="bi bi-geo-alt text-danger"></i>
-                                        <span id="detailAssetLocation"></span>
+                                        <div><span class="detail-asset-meta-label">Lokasi</span><span id="detailAssetLocation" class="detail-asset-meta-value"></span></div>
                                     </div>
-                                    <div class="d-flex align-items-center gap-2 mb-2">
+                                    <div class="detail-asset-meta-item">
                                         <i class="bi bi-calendar3 text-success"></i>
-                                        <span id="detailAssetTanggal"></span>
+                                        <div><span class="detail-asset-meta-label">Tanggal pembelian</span><span id="detailAssetTanggal" class="detail-asset-meta-value"></span></div>
                                     </div>
-                                    <div class="d-flex align-items-center gap-2 mb-2">
-                                        <i class="bi bi-currency-dollar text-warning"></i>
-                                        <span id="detailAssetPrice"></span>
+                                    <div class="detail-asset-meta-item">
+                                        <i class="bi bi-cash-coin text-warning"></i>
+                                        <div><span class="detail-asset-meta-label">Harga</span><span id="detailAssetPrice" class="detail-asset-meta-value"></span></div>
                                     </div>
                                 </div>
                             </div>
                             <div class="col-12">
-                                <label class="form-label fw-semibold">Spesifikasi</label>
-                                <p id="detailAssetSpec" class="mb-0 text-secondary"></p>
+                                <div class="detail-asset-specification">
+                                    <h4 class="detail-asset-specification-title"><i class="bi bi-card-text me-2"></i>Spesifikasi</h4>
+                                    <p id="detailAssetSpec" class="mb-0 text-secondary"></p>
+                                </div>
                             </div>
                         </div>
                     </div>
