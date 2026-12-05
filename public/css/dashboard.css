@@ -87,6 +87,10 @@ main {
     font-size: 0.9rem;
 }
 
+.profile-photo-wrap:hover .profile-photo-overlay {
+    opacity: 1 !important;
+}
+
 .detail-asset-modal {
     overflow: hidden;
     border-radius: 1rem;

@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="{{ asset('css/dashboard.css') }}">
     <link rel="stylesheet" href="{{ asset('css/assets.css') }}">
 </head>
-<body class="container-fluid">
+<body class="container-fluid" data-page="dashboard">
         @include('partials.navbar')
 
         <div class="row">
@@ -256,7 +256,7 @@
                                                 <div class="card h-100 asset-card border-0 shadow-sm overflow-hidden" style="background: #ffffff; border: 1px solid #edf2f7 !important;">
                                                     {{-- Foto Aset & Status Overlay --}}
                                                     <div class="asset-card-img-wrapper position-relative" style="height: 160px;">
-                                                        <img src="{{ $barang->image_url }}" alt="{{ $barang->nama_barang }}" class="asset-card-img" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=600&q=80'">
+                                                        <img src="{{ $barang->image_url }}" alt="{{ $barang->nama_barang }}" class="asset-card-img" data-fallback-src="https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=600&q=80" loading="lazy">
                                                         
                                                         <div class="position-absolute top-0 start-0 w-100 p-2.5 d-flex justify-content-between align-items-center">
                                                             <span class="badge bg-dark bg-opacity-75 text-white font-monospace backdrop-blur px-2 py-1 shadow-sm">
@@ -664,97 +664,5 @@
     <script src="{{ asset('js/assets.js') }}"></script>
     <script src="{{ asset('js/dashboard.js') }}"></script>
 
-    <script>
-        // Confirm return modal handler
-        let returnFormId = null;
-        document.querySelectorAll('.btn-confirm-return').forEach(function(btn) {
-            btn.addEventListener('click', function() {
-                returnFormId = this.getAttribute('data-form-id');
-                document.getElementById('confirmReturnItemName').textContent = this.getAttribute('data-barang-name');
-                var modal = new bootstrap.Modal(document.getElementById('confirmReturnModal'));
-                modal.show();
-            });
-        });
-        document.getElementById('confirmReturnBtn').addEventListener('click', function() {
-            if (returnFormId) {
-                document.getElementById(returnFormId).submit();
-            }
-        });
-
-        // Detail asset handler
-        let currentDetailBarangId = null;
-        const detailModalEl = document.getElementById('detailAssetModal');
-        let detailModalInstance = null;
-        if (detailModalEl) {
-            detailModalInstance = new bootstrap.Modal(detailModalEl);
-        }
-
-        document.querySelectorAll('.btn-detail-asset').forEach(function(btn) {
-            btn.addEventListener('click', function() {
-                const status = this.getAttribute('data-barang-status');
-                const statusBadge = document.getElementById('detailAssetStatus');
-                currentDetailBarangId = this.getAttribute('data-barang-id');
-
-                if (statusBadge) {
-                    statusBadge.textContent = status === 'tersedia' ? 'Tersedia' : status === 'dipinjam' ? 'Dipinjam' : (status ? status.charAt(0).toUpperCase() + status.slice(1) : 'Tidak Tersedia');
-                    statusBadge.className = status === 'tersedia'
-                        ? 'badge bg-success px-2 py-1'
-                        : status === 'dipinjam'
-                            ? 'badge bg-warning text-dark px-2 py-1'
-                            : 'badge bg-secondary px-2 py-1';
-                }
-                document.getElementById('detailAssetName').textContent = this.getAttribute('data-barang-name');
-                document.getElementById('detailAssetCode').textContent = this.getAttribute('data-barang-kode');
-                document.getElementById('detailAssetCategory').textContent = this.getAttribute('data-barang-kategori');
-                document.getElementById('detailAssetLocation').textContent = this.getAttribute('data-barang-lokasi');
-                document.getElementById('detailAssetTanggal').textContent = this.getAttribute('data-barang-tgl');
-                document.getElementById('detailAssetPrice').textContent = this.getAttribute('data-barang-harga');
-                document.getElementById('detailAssetSpec').textContent = this.getAttribute('data-barang-spec') || 'Tidak ada spesifikasi khusus.';
-                document.getElementById('detailAssetImage').src = this.getAttribute('data-barang-image');
-
-                const borrowBtn = document.getElementById('detailModalBorrowBtn');
-                if (borrowBtn) {
-                    if (status === 'tersedia') {
-                        borrowBtn.classList.remove('d-none');
-                    } else {
-                        borrowBtn.classList.add('d-none');
-                    }
-                }
-
-                if (detailModalInstance) {
-                    detailModalInstance.show();
-                }
-            });
-        });
-
-        // Detail modal borrow button
-        const detailModalBorrowBtn = document.getElementById('detailModalBorrowBtn');
-        if (detailModalBorrowBtn) {
-            detailModalBorrowBtn.addEventListener('click', function() {
-                if (detailModalInstance) {
-                    detailModalInstance.hide();
-                }
-                const select = document.getElementById('borrowAsset');
-                if (select && currentDetailBarangId) {
-                    select.value = currentDetailBarangId;
-                }
-                const borrowModal = new bootstrap.Modal(document.getElementById('borrowAssetModal'));
-                borrowModal.show();
-            });
-        }
-
-        // Quick borrow asset handler
-        document.querySelectorAll('.btn-borrow-asset').forEach(function(btn) {
-            btn.addEventListener('click', function() {
-                const id = this.getAttribute('data-barang-id');
-                const select = document.getElementById('borrowAsset');
-                if (select) {
-                    select.value = id;
-                }
-                const borrowModal = new bootstrap.Modal(document.getElementById('borrowAssetModal'));
-                borrowModal.show();
-            });
-        });
-    </script>
 </body>
 </html>

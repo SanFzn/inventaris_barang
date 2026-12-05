@@ -45,6 +45,50 @@ document.addEventListener("DOMContentLoaded", () => {
         updateAssetCode();
     }
 
+    document.querySelectorAll('.asset-card-img[data-fallback-src]').forEach((image) => {
+        image.addEventListener('error', () => {
+            image.src = image.dataset.fallbackSrc;
+        }, { once: true });
+    });
+
+    if (document.body.hasAttribute('data-user-role') && document.body.dataset.userRole !== 'admin') {
+        const borrowModal = document.getElementById('borrowAssetModal');
+        const detailModal = document.getElementById('detailAssetModal');
+
+        if (borrowModal) {
+            borrowModal.addEventListener('show.bs.modal', (event) => {
+                const button = event.relatedTarget;
+                document.getElementById('borrowAssetId').value = button.getAttribute('data-barang-id');
+                document.getElementById('borrowAssetName').value =
+                    button.getAttribute('data-barang-kode') + ' - ' + button.getAttribute('data-barang-name');
+            });
+        }
+
+        if (detailModal) {
+            detailModal.addEventListener('show.bs.modal', (event) => {
+                const button = event.relatedTarget;
+                const status = button.getAttribute('data-barang-status');
+                const statusBadge = document.getElementById('detailAssetStatus');
+
+                statusBadge.textContent = status === 'tersedia' ? 'Tersedia' : status === 'dipinjam' ? 'Dipinjam' : 'Tidak Tersedia';
+                statusBadge.className = status === 'tersedia'
+                    ? 'badge bg-success px-2 py-1'
+                    : status === 'dipinjam'
+                        ? 'badge bg-warning text-dark px-2 py-1'
+                        : 'badge bg-secondary px-2 py-1';
+
+                document.getElementById('detailAssetName').textContent = button.getAttribute('data-barang-name');
+                document.getElementById('detailAssetCode').textContent = button.getAttribute('data-barang-kode');
+                document.getElementById('detailAssetCategory').textContent = button.getAttribute('data-barang-kategori');
+                document.getElementById('detailAssetLocation').textContent = button.getAttribute('data-barang-lokasi');
+                document.getElementById('detailAssetTanggal').textContent = button.getAttribute('data-barang-tgl');
+                document.getElementById('detailAssetPrice').textContent = button.getAttribute('data-barang-harga');
+                document.getElementById('detailAssetSpec').textContent = button.getAttribute('data-barang-spec') || 'Tidak ada spesifikasi.';
+                document.getElementById('detailAssetImage').src = button.getAttribute('data-barang-image');
+            });
+        }
+    }
+
     const deleteModalElement = document.getElementById("deleteConfirmModal");
     const confirmDeleteButton = document.getElementById("confirmDeleteButton");
     const deleteAssetName = document.getElementById("deleteAssetName");

@@ -30,7 +30,7 @@
                     </div>
                     <div class="col-12 col-md-4">
                         <label for="category-filter" class="form-label small fw-semibold">Filter Kategori</label>
-                        <select id="category-filter" name="id_kategori" class="form-select" onchange="this.form.submit()">
+                        <select id="category-filter" name="id_kategori" class="form-select" data-submit-on-change>
                             <option value="">Semua Kategori</option>
                             @foreach ($kategoris as $kategori)
                                 <option value="{{ $kategori->id_kategori }}" {{ request('id_kategori') == $kategori->id_kategori ? 'selected' : '' }}>{{ $kategori->nama_kategori }}</option>

@@ -45,7 +45,9 @@
 @if (Auth::check() && Auth::user()->role === 'admin')
     <!-- Toast Container for Realtime Admin Notifications -->
     <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1090;">
-        <div id="adminLoanToast" class="toast border-0 shadow-lg" role="alert" aria-live="assertive" aria-atomic="true">
+        <div id="adminLoanToast" class="toast border-0 shadow-lg" role="alert" aria-live="assertive" aria-atomic="true"
+            data-check-pending-url="{{ route('approvals.checkPending') }}"
+            data-initial-pending-count="{{ $pendingApprovalsCount ?? 0 }}">
             <div class="toast-header bg-warning text-dark border-0">
                 <i class="bi bi-bell-fill me-2 fs-6"></i>
                 <strong class="me-auto" id="toastLoanTitle">Pengajuan Peminjaman Baru</strong>
@@ -71,8 +73,4 @@
         </div>
     </div>
 
-    <script>
-        window.adminCheckPendingUrl = "{{ route('approvals.checkPending') }}";
-        window.initialPendingCount = {{ $pendingApprovalsCount ?? 0 }};
-    </script>
 @endif
