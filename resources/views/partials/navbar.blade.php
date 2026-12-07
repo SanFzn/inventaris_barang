@@ -5,8 +5,9 @@
             aria-controls="appSidebar" aria-expanded="false" aria-label="Menu navigasi">
             <i class="bi bi-list fs-5" aria-hidden="true"></i>
         </button>
-        <a href="{{ route('dashboard') }}" class="navbar-brand fw-bold mb-0">
-            <i class="bi bi-box-seam fs-5 text-primary"></i>Inventaris Barang
+        <a href="{{ route('dashboard') }}" class="navbar-brand app-brand fw-bold mb-0">
+            <span class="app-brand-mark" aria-hidden="true"><i class="bi bi-box-seam"></i></span>
+            <span class="app-brand-title">Inventaris <span>Barang</span></span>
         </a>
     </div>
     <div class="d-flex align-items-center gap-2 gap-lg-3 flex-wrap justify-content-end">
