@@ -1,5 +1,15 @@
 <aside class="col-md-3 col-lg-2 px-0 sidebar collapse" id="appSidebar">
-    <div class="d-none d-md-flex align-items-center gap-2 px-4 py-4 text-white">
+    <div class="sidebar-mobile-brand d-flex d-md-none align-items-center gap-2 mx-3 mt-3 mb-2 px-2 py-2">
+        <span class="sidebar-mobile-brand-logo">
+            <img src="{{ asset('images/logo.png') }}" alt="" aria-hidden="true">
+        </span>
+        <span class="sidebar-mobile-brand-copy">
+            <strong>PT. CGY</strong>
+            <small>Inventaris Barang</small>
+        </span>
+    </div>
+
+    <div class="sidebar-desktop-brand d-none d-md-flex align-items-center gap-2 px-4 py-4 text-dark">
         <div>
             <img src="{{ asset('images/logo.png') }}" alt="PT Cakrawala Global Yaksa" class="company-logo rounded-circle" style="width: 30px; height: 30px;">
             <span class="fw-bold fs-6 px-2">PT. CGY</span>
@@ -7,6 +17,7 @@
     </div>
 
     <nav class="nav flex-column gap-1 px-3 flex-grow-1">
+        <div class="sidebar-section-label d-md-none">Menu utama</div>
         <a class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}" aria-label="Dashboard" title="Dashboard">
             <i class="bi bi-grid-1x2-fill me-2"></i><span class="sidebar-link-label">Dashboard</span>
         </a>
@@ -35,6 +46,9 @@
         @endif
         <a class="nav-link {{ request()->routeIs('notifications.*') ? 'active' : '' }}" href="{{ route('notifications.index') }}" aria-label="Pusat Notifikasi" title="Pusat Notifikasi">
             <i class="bi bi-bell me-2"></i><span class="sidebar-link-label">Pusat Notifikasi</span>
+            @if (($notificationUnreadCount ?? 0) > 0)
+                <span class="badge rounded-pill ms-auto sidebar-notification-badge">{{ $notificationUnreadCount }}</span>
+            @endif
         </a>
         @if (Auth::user()->role === 'admin')
             <a class="nav-link {{ request()->routeIs('qr.labels') ? 'active' : '' }}" href="{{ route('qr.labels') }}" aria-label="Cetak Label QR" title="Cetak Label QR">
@@ -44,6 +58,14 @@
 
         {{-- Logout Sejajar Menu --}}
         <div class="mt-md-auto pt-2 pt-md-3 border-top border-secondary border-opacity-25 pb-2 pb-md-3 sidebar-logout-wrapper">
+            <div class="sidebar-mobile-session d-md-none">
+                <div class="sidebar-mobile-session-heading">
+                    <span><i class="bi bi-shield-check me-1" aria-hidden="true"></i>Sesi Pengguna</span>
+                    <span class="sidebar-mobile-session-role">{{ Auth::user()->role }}</span>
+                </div>
+                <strong>{{ Auth::user()->name }}</strong>
+                <small class="text-capitalize">{{ Auth::user()->role }}</small>
+            </div>
             <form method="POST" action="{{ route('logout') }}" class="logout-form m-0 w-100">
                 @csrf
                 <button type="submit" class="nav-link logout-nav-link" aria-label="Logout" title="Logout">
@@ -53,6 +75,9 @@
         </div>
     </nav>
 </aside>
+
+<button type="button" class="sidebar-backdrop" data-bs-toggle="collapse" data-bs-target="#appSidebar"
+    aria-controls="appSidebar" aria-label="Tutup menu navigasi"></button>
 
 {{-- Logout Confirmation Modal --}}
 <div class="modal fade" id="logoutConfirmModal" tabindex="-1" aria-labelledby="logoutConfirmModalLabel" aria-hidden="true">

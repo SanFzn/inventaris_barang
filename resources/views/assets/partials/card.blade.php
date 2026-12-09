@@ -40,7 +40,7 @@
                         <div class="card h-100 asset-card border-0 shadow-sm overflow-hidden">
                             {{-- Card Photo Image Container --}}
                             <div class="asset-card-img-wrapper position-relative">
-                                <img src="{{ $barang->image_url }}" alt="{{ $barang->nama_barang }}" class="asset-card-img" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=600&q=80'">
+                                <img src="{{ $barang->image_url }}" alt="{{ $barang->nama_barang }}" class="asset-card-img" data-fallback-src="https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=600&q=80" loading="lazy">
                                 
                                 {{-- Badges Overlay --}}
                                 <div class="position-absolute top-0 start-0 w-100 p-3 d-flex justify-content-between align-items-center">

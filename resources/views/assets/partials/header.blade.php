@@ -25,7 +25,7 @@
                 </div>
             </div>
             <div class="col-6 col-md-3 col-lg-3">
-                <select name="id_kategori" class="form-select form-select-sm bg-light" onchange="this.form.submit()">
+                <select name="id_kategori" class="form-select form-select-sm bg-light" data-submit-on-change>
                     <option value="">Semua Kategori</option>
                     @foreach ($kategoris as $kategori)
                         <option value="{{ $kategori->id_kategori }}" {{ request('id_kategori') == $kategori->id_kategori ? 'selected' : '' }}>{{ $kategori->nama_kategori }}</option>
@@ -33,7 +33,7 @@
                 </select>
             </div>
             <div class="col-6 col-md-2 col-lg-2">
-                <select name="status" class="form-select form-select-sm bg-light" onchange="this.form.submit()">
+                <select name="status" class="form-select form-select-sm bg-light" data-submit-on-change>
                     <option value="">Semua Status</option>
                     <option value="tersedia" {{ request('status') === 'tersedia' ? 'selected' : '' }}>Tersedia</option>
                     <option value="dipinjam" {{ request('status') === 'dipinjam' ? 'selected' : '' }}>Dipinjam</option>

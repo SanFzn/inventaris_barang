@@ -139,39 +139,6 @@
     </main>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"></script>
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            const passwordInput = document.getElementById('password');
-            const togglePasswordButton = document.getElementById('togglePassword');
-            const toggleIcon = document.getElementById('toggleIcon');
-
-            if (passwordInput && togglePasswordButton) {
-                togglePasswordButton.addEventListener('click', () => {
-                    const isPasswordVisible = passwordInput.type === 'text';
-                    passwordInput.type = isPasswordVisible ? 'password' : 'text';
-                    togglePasswordButton.setAttribute('aria-pressed', String(!isPasswordVisible));
-                    togglePasswordButton.setAttribute(
-                        'aria-label',
-                        isPasswordVisible ? 'Tampilkan password' : 'Sembunyikan password'
-                    );
-                    if (toggleIcon) {
-                        toggleIcon.className = isPasswordVisible ? 'bi bi-eye' : 'bi bi-eye-slash';
-                    }
-                });
-            }
-
-            const logoutToast = document.querySelector('.logout-toast');
-            if (logoutToast) {
-                setTimeout(() => {
-                    logoutToast.classList.remove('show');
-                    setTimeout(() => {
-                        if (logoutToast.parentNode) {
-                            logoutToast.parentNode.removeChild(logoutToast);
-                        }
-                    }, 300);
-                }, 3500);
-            }
-        });
-    </script>
+    <script src="{{ asset('js/login.js') }}"></script>
 </body>
 </html>

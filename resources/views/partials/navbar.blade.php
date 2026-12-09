@@ -5,8 +5,9 @@
             aria-controls="appSidebar" aria-expanded="false" aria-label="Menu navigasi">
             <i class="bi bi-list fs-5" aria-hidden="true"></i>
         </button>
-        <a href="{{ route('dashboard') }}" class="navbar-brand fw-bold mb-0">
-            <i class="bi bi-box-seam fs-5 text-primary"></i>Inventaris Barang
+        <a href="{{ route('dashboard') }}" class="navbar-brand app-brand fw-bold mb-0">
+            <span class="app-brand-mark" aria-hidden="true"><i class="bi bi-box-seam"></i></span>
+            <span class="app-brand-title">Inventaris <span>Barang</span></span>
         </a>
     </div>
     <div class="d-flex align-items-center gap-2 gap-lg-3 flex-wrap justify-content-end">
@@ -45,7 +46,9 @@
 @if (Auth::check() && Auth::user()->role === 'admin')
     <!-- Toast Container for Realtime Admin Notifications -->
     <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1090;">
-        <div id="adminLoanToast" class="toast border-0 shadow-lg" role="alert" aria-live="assertive" aria-atomic="true">
+        <div id="adminLoanToast" class="toast border-0 shadow-lg" role="alert" aria-live="assertive" aria-atomic="true"
+            data-check-pending-url="{{ route('approvals.checkPending') }}"
+            data-initial-pending-count="{{ $pendingApprovalsCount ?? 0 }}">
             <div class="toast-header bg-warning text-dark border-0">
                 <i class="bi bi-bell-fill me-2 fs-6"></i>
                 <strong class="me-auto" id="toastLoanTitle">Pengajuan Peminjaman Baru</strong>
@@ -71,8 +74,4 @@
         </div>
     </div>
 
-    <script>
-        window.adminCheckPendingUrl = "{{ route('approvals.checkPending') }}";
-        window.initialPendingCount = {{ $pendingApprovalsCount ?? 0 }};
-    </script>
 @endif

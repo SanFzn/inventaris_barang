@@ -1,5 +1,7 @@
 {{-- Profile Account Modal --}}
-<div class="modal fade" id="profileModal" tabindex="-1" aria-labelledby="profileModalLabel" aria-hidden="true">
+<div class="modal fade" id="profileModal" tabindex="-1" aria-labelledby="profileModalLabel" aria-hidden="true"
+    data-show-on-load="{{ session('profile_success') || session('profile_error') || $errors->has('username') || $errors->has('email') || $errors->has('current_password') || $errors->has('new_password') || $errors->has('foto_profil') ? 'true' : 'false' }}"
+    data-open-password-tab="{{ $errors->has('current_password') || $errors->has('new_password') ? 'true' : 'false' }}">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow">
             <div class="modal-header border-0 pb-0">
@@ -8,7 +10,6 @@
                 </h2>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
             </div>
-
             <div class="modal-body pt-3">
                 {{-- Avatar / Foto Profil & Info --}}
                 <div class="d-flex align-items-center gap-3 mb-4 p-3 bg-light rounded-3">
@@ -16,7 +17,7 @@
                     <div class="position-relative" style="flex-shrink: 0;">
                         <div class="profile-photo-wrap rounded-circle overflow-hidden"
                             style="width: 64px; height: 64px; cursor: pointer;"
-                            onclick="document.getElementById('fotoProfilInput').click()"
+                            data-profile-photo-trigger
                             title="Klik untuk ganti foto">
 
                             @if (Auth::user()->foto_profil)
@@ -50,7 +51,7 @@
                                 class="btn btn-danger btn-sm rounded-circle position-absolute p-0 d-flex align-items-center justify-content-center"
                                 style="width: 22px; height: 22px; bottom: 0; right: 0; font-size: 10px;"
                                 title="Hapus foto profil"
-                                onclick="return confirm('Hapus foto profil?')">
+                                data-confirm-profile-photo-delete>
                                 <i class="bi bi-x-lg"></i>
                             </button>
                         </form>
@@ -63,7 +64,7 @@
                         <div class="small text-muted text-truncate">{{ Auth::user()->email }}</div>
                         <div class="mt-1">
                             <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2"
-                                onclick="document.getElementById('fotoProfilInput').click()" style="font-size: 0.75rem;">
+                                data-profile-photo-trigger style="font-size: 0.75rem;">
                                 <i class="bi bi-upload me-1"></i>Ganti Foto
                             </button>
                         </div>
@@ -201,63 +202,3 @@
         </div>
     </div>
 </div>
-
-{{-- Hover overlay on photo --}}
-<style>
-.profile-photo-wrap:hover .profile-photo-overlay { opacity: 1 !important; }
-</style>
-
-{{-- Re-open modal if there are profile-related errors or messages --}}
-@if (session('profile_success') || session('profile_error') || $errors->has('username') || $errors->has('email') || $errors->has('current_password') || $errors->has('new_password') || $errors->has('foto_profil'))
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-    var profileModalEl = document.getElementById('profileModal');
-    if (!profileModalEl) return;
-    var profileModal = new bootstrap.Modal(profileModalEl);
-    profileModal.show();
-
-    @if ($errors->has('current_password') || $errors->has('new_password'))
-    profileModalEl.addEventListener('shown.bs.modal', function () {
-        var passwordTab = document.getElementById('tab-password');
-        if (passwordTab) { new bootstrap.Tab(passwordTab).show(); }
-    }, { once: true });
-    @endif
-});
-</script>
-@endif
-
-{{-- Photo preview & auto-submit on file select --}}
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-    var input   = document.getElementById('fotoProfilInput');
-    var preview = document.getElementById('profilePhotoPreview');
-    var initial = document.getElementById('profilePhotoInitial');
-    var form    = document.getElementById('photoUploadForm');
-
-    if (!input || !preview || !form) return;
-
-    input.addEventListener('change', function () {
-        var file = this.files[0];
-        if (!file) return;
-
-        // Validasi sisi klien: ukuran max 2 MB
-        if (file.size > 2 * 1024 * 1024) {
-            alert('Ukuran foto maksimal 2 MB.');
-            this.value = '';
-            return;
-        }
-
-        // Preview langsung sebelum upload
-        var reader = new FileReader();
-        reader.onload = function (e) {
-            preview.src = e.target.result;
-            preview.classList.remove('d-none');
-            if (initial) initial.classList.add('d-none');
-        };
-        reader.readAsDataURL(file);
-
-        // Auto-submit form upload
-        form.submit();
-    });
-});
-</script>

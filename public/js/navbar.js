@@ -16,6 +16,10 @@ document.addEventListener('DOMContentLoaded', () => {
         confirmLogoutButton.addEventListener('click', () => logoutForm.submit());
     }
 
+    document.querySelectorAll('[data-submit-on-change]').forEach((select) => {
+        select.addEventListener('change', () => select.form.submit());
+    });
+
     // ── Profile modal: submit active tab's form ──────────────────
     const saveProfileBtn = document.getElementById('saveProfileBtn');
     if (saveProfileBtn) {
@@ -25,6 +29,55 @@ document.addEventListener('DOMContentLoaded', () => {
                 const form = activePane.querySelector('form');
                 if (form) form.submit();
             }
+        });
+    }
+
+    const profileModalElement = document.getElementById('profileModal');
+    if (profileModalElement?.dataset.showOnLoad === 'true') {
+        const profileModal = new bootstrap.Modal(profileModalElement);
+        if (profileModalElement.dataset.openPasswordTab === 'true') {
+            profileModalElement.addEventListener('shown.bs.modal', () => {
+                const passwordTab = document.getElementById('tab-password');
+                if (passwordTab) new bootstrap.Tab(passwordTab).show();
+            }, { once: true });
+        }
+        profileModal.show();
+    }
+
+    const photoInput = document.getElementById('fotoProfilInput');
+    const photoPreview = document.getElementById('profilePhotoPreview');
+    const photoInitial = document.getElementById('profilePhotoInitial');
+    const photoForm = document.getElementById('photoUploadForm');
+
+    document.querySelectorAll('[data-profile-photo-trigger]').forEach((button) => {
+        button.addEventListener('click', () => photoInput?.click());
+    });
+
+    document.querySelectorAll('[data-confirm-profile-photo-delete]').forEach((button) => {
+        button.addEventListener('click', (event) => {
+            if (!window.confirm('Hapus foto profil?')) event.preventDefault();
+        });
+    });
+
+    if (photoInput && photoPreview && photoForm) {
+        photoInput.addEventListener('change', function () {
+            const file = this.files[0];
+            if (!file) return;
+
+            if (file.size > 2 * 1024 * 1024) {
+                window.alert('Ukuran foto maksimal 2 MB.');
+                this.value = '';
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                photoPreview.src = event.target.result;
+                photoPreview.classList.remove('d-none');
+                photoInitial?.classList.add('d-none');
+            };
+            reader.readAsDataURL(file);
+            photoForm.submit();
         });
     }
 
@@ -42,13 +95,15 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // ── Admin real-time loan notification polling ────────────────
-    if (window.adminCheckPendingUrl) {
-        let lastCount = window.initialPendingCount || 0;
+    const adminToast = document.getElementById('adminLoanToast');
+    if (adminToast?.dataset.checkPendingUrl) {
+        const checkPendingUrl = adminToast.dataset.checkPendingUrl;
+        let lastCount = Number(adminToast.dataset.initialPendingCount || 0);
         let lastLatestId = null;
 
         const checkPendingLoans = async () => {
             try {
-                const response = await fetch(window.adminCheckPendingUrl, {
+                const response = await fetch(checkPendingUrl, {
                     headers: { 'Accept': 'application/json' }
                 });
                 if (!response.ok) return;

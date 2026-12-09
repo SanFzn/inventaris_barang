@@ -102,7 +102,7 @@
                                     <span class="input-group-text bg-light border-end-0"><i class="bi bi-search text-muted"></i></span>
                                     <input type="search" name="q" class="form-control bg-light border-start-0" placeholder="Cari username / email..." value="{{ $search }}">
                                 </div>
-                                <select name="role" class="form-select form-select-sm" style="max-width: 160px;" onchange="this.form.submit()">
+                                <select name="role" class="form-select form-select-sm" style="max-width: 160px;" data-submit-on-change>
                                     <option value="">Semua Role</option>
                                     <option value="user" {{ $roleFilter === 'user' ? 'selected' : '' }}>User</option>
                                     <option value="karyawan" {{ $roleFilter === 'karyawan' ? 'selected' : '' }}>Karyawan</option>

@@ -224,24 +224,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"></script>
     <script src="{{ asset('js/navbar.js') }}"></script>
-
-    <script>
-        // Confirm return modal handler
-        let returnFormId = null;
-        document.querySelectorAll('.btn-confirm-return').forEach(function(btn) {
-            btn.addEventListener('click', function() {
-                returnFormId = this.getAttribute('data-form-id');
-                document.getElementById('confirmReturnItemName').textContent = this.getAttribute('data-barang-name');
-                var modal = new bootstrap.Modal(document.getElementById('confirmReturnModal'));
-                modal.show();
-            });
-        });
-        document.getElementById('confirmReturnBtn').addEventListener('click', function() {
-            if (returnFormId) {
-                document.getElementById(returnFormId).submit();
-            }
-        });
-    </script>
+    <script src="{{ asset('js/loans.js') }}"></script>
 </body>
 </html>
 
