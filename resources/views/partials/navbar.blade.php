@@ -43,7 +43,7 @@
 
 @include('partials.profile-modal')
 
-@if (Auth::check() && Auth::user()->role === 'admin')
+@if (Auth::check() && Auth::user()->isAdmin())
     <!-- Toast Container for Realtime Admin Notifications -->
     <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1090;">
         <div id="adminLoanToast" class="toast border-0 shadow-lg" role="alert" aria-live="assertive" aria-atomic="true"
@@ -61,7 +61,7 @@
                         <i class="bi bi-box-seam fs-5"></i>
                     </div>
                     <div>
-                        <div class="fw-bold" id="toastLoanUser">User</div>
+                        <div class="fw-bold" id="toastLoanUser">Karyawan</div>
                         <div class="small text-muted" id="toastLoanItem">mengajukan peminjaman barang</div>
                     </div>
                 </div>

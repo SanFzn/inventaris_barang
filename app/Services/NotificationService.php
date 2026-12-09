@@ -26,7 +26,7 @@ class NotificationService
             ->where('id_user', $user->id_user)
             ->pluck('notification_id')
             ->all();
-        $isAdmin = $user->role === 'admin';
+        $isAdmin = $user->isAdmin();
 
         // 1. Pending Loans (Menunggu Persetujuan)
         $pendingQuery = Peminjaman::with(['user', 'barang'])->where('status_pinjam', 'menunggu')->latest('id_pinjam');
@@ -42,7 +42,7 @@ class NotificationService
                 'icon_color' => 'text-warning',
                 'title' => $isAdmin ? 'Pengajuan Peminjaman Baru' : 'Menunggu Persetujuan Admin',
                 'message' => $isAdmin
-                    ? ($pinjam->user->name ?? 'User') . ' mengajukan peminjaman aset ' . ($pinjam->barang->nama_barang ?? 'Barang') . '.'
+                    ? ($pinjam->user->name ?? 'Karyawan') . ' mengajukan peminjaman aset ' . ($pinjam->barang->nama_barang ?? 'Barang') . '.'
                     : 'Permintaan peminjaman ' . ($pinjam->barang->nama_barang ?? 'Barang') . ' sedang diproses admin.',
                 'timestamp' => $this->formatTime($pinjam->tgl_pinjam),
                 'link' => $isAdmin ? route('approvals.index') : route('dashboard'),
@@ -67,7 +67,7 @@ class NotificationService
                 'icon_color' => 'text-danger',
                 'title' => 'Peminjaman Melewati Batas Waktu',
                 'message' => $isAdmin
-                    ? 'Aset ' . ($pinjam->barang->nama_barang ?? 'Barang') . ' yang dipinjam oleh ' . ($pinjam->user->name ?? 'User') . ' telah melewati batas tanggal pengembalian (' . optional($pinjam->tgl_kembali)->format('d M Y') . ').'
+                    ? 'Aset ' . ($pinjam->barang->nama_barang ?? 'Barang') . ' yang dipinjam oleh ' . ($pinjam->user->name ?? 'Karyawan') . ' telah melewati batas tanggal pengembalian (' . optional($pinjam->tgl_kembali)->format('d M Y') . ').'
                     : 'Peminjaman ' . ($pinjam->barang->nama_barang ?? 'Barang') . ' Anda telah melewati batas waktu pengembalian. Harap segera kembalikan.',
                 'timestamp' => $this->formatTime($pinjam->tgl_kembali),
                 'link' => route('dashboard'),
@@ -91,7 +91,7 @@ class NotificationService
                 'icon_color' => 'text-primary',
                 'title' => $isAdmin ? 'Aktivitas Peminjaman Aktif' : 'Peminjaman Disetujui',
                 'message' => $isAdmin
-                    ? ($pinjam->user->name ?? 'User') . ' sedang meminjam ' . ($pinjam->barang->nama_barang ?? 'Barang') . '.'
+                    ? ($pinjam->user->name ?? 'Karyawan') . ' sedang meminjam ' . ($pinjam->barang->nama_barang ?? 'Barang') . '.'
                     : 'Pengajuan peminjaman ' . ($pinjam->barang->nama_barang ?? 'Barang') . ' Anda telah disetujui.',
                 'timestamp' => $this->formatTime($pinjam->tgl_pinjam),
                 'link' => route('dashboard'),

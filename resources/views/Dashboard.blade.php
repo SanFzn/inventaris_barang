@@ -31,204 +31,23 @@
                         </div>
                     @endif
 
-                    @if (Auth::user()->role === 'admin' && ($pendingApprovalsCount ?? 0) > 0)
-                        <div class="alert alert-warning alert-dismissible fade show border-0 shadow-sm d-flex flex-column flex-md-row align-items-md-center justify-content-between p-3 p-md-4 mb-4 rounded-3" role="alert">
-                            <div class="d-flex align-items-center gap-3 mb-3 mb-md-0">
-                                <div class="rounded-circle bg-warning bg-opacity-25 text-dark d-flex align-items-center justify-content-center flex-shrink-0" style="width: 46px; height: 46px;">
-                                    <i class="bi bi-bell-fill fs-5 text-warning"></i>
-                                </div>
-                                <div>
-                                    <h3 class="h6 fw-bold mb-1 text-dark">Pemberitahuan Peminjaman Barang!</h3>
-                                    <p class="mb-0 text-muted small">
-                                        Ada <strong>{{ $pendingApprovalsCount }}</strong> pengajuan peminjaman barang baru dari user yang menunggu persetujuan Anda.
-                                    </p>
-                                </div>
-                            </div>
-                            <div class="d-flex align-items-center gap-2">
-                                <a href="{{ route('approvals.index') }}" class="btn btn-warning btn-sm text-dark fw-bold px-3 py-2 shadow-sm text-nowrap">
-                                    <i class="bi bi-clipboard-check me-1"></i> Tinjau Pengajuan
-                                </a>
-                                <button type="button" class="btn-close ms-2 position-static" data-bs-dismiss="alert" aria-label="Tutup"></button>
-                            </div>
-                        </div>
-                    @endif
-
                     <section class="welcome-panel rounded-3 p-4 p-lg-4 mb-4">
                         <div class="row align-items-center">
                             <div class="col-lg-8">
-                                <h2 class="fw-bold mb-2">Halo, {{ Auth::user()->name }}.</h2>
+                                <h2 class="fw-bold mb-2">Selamat Datang, {{ Auth::user()->name }}.</h2>
                                 <p class="mb-0 text-white-50">Pantau kondisi dan aktivitas inventaris dari satu tempat.</p>
                             </div>
                         </div>
                     </section>
 
-                    @if (Auth::user()->role === 'admin')
-                    {{-- ===== ADMIN STATS CARDS ===== --}}
-                    <section class="row g-4 stats-grid mb-4" id="inventaris">
-                        <div class="col-sm-6 col-xl">
-                            <div class="card stat-card h-100 p-3">
-                                <div class="d-flex justify-content-between align-items-start">
-                                    <div><p class="text-muted small mb-2">Total Barang</p><h3 class="fw-bold mb-0">{{ $totalBarang }}</h3></div>
-                                    <div class="stat-icon rounded-3 d-flex align-items-center justify-content-center"><i class="bi bi-box-seam fs-5"></i></div>
-                                </div>
-                                @if ($totalBarang > 0)
-                                    <small class="text-primary mt-3"><i class="bi bi-boxes"></i> Keseluruhan aset terdata</small>
-                                @else
-                                    <small class="text-muted mt-3"><i class="bi bi-dash"></i> Belum ada data</small>
-                                @endif
-                            </div>
-                        </div>
-                        <div class="col-sm-6 col-xl">
-                            <div class="card stat-card h-100 p-3">
-                                <div class="d-flex justify-content-between align-items-start">
-                                    <div><p class="text-muted small mb-2">Tersedia</p><h3 class="fw-bold mb-0">{{ $barangTersedia }}</h3></div>
-                                    <div class="stat-icon rounded-3 d-flex align-items-center justify-content-center"><i class="bi bi-check-circle fs-5"></i></div>
-                                </div>
-                                @if ($barangTersedia > 0)
-                                    <small class="text-success mt-3"><i class="bi bi-arrow-up"></i> Siap digunakan</small>
-                                @else
-                                    <small class="text-muted mt-3"><i class="bi bi-dash"></i> Tidak ada barang tersedia</small>
-                                @endif
-                            </div>
-                        </div>
-                        <div class="col-sm-6 col-xl" id="peminjaman">
-                            <div class="card stat-card h-100 p-3">
-                                <div class="d-flex justify-content-between align-items-start">
-                                    <div><p class="text-muted small mb-2">Dipinjam</p><h3 class="fw-bold mb-0">{{ $barangDipinjam }}</h3></div>
-                                    <div class="stat-icon rounded-3 d-flex align-items-center justify-content-center"><i class="bi bi-arrow-left-right fs-5"></i></div>
-                                </div>
-                                @if ($barangDipinjam > 0)
-                                    <small class="text-primary mt-3"><i class="bi bi-arrow-left-right"></i> Sedang dipinjam</small>
-                                @else
-                                    <small class="text-muted mt-3"><i class="bi bi-dash"></i> Tidak ada peminjaman aktif</small>
-                                @endif
-                            </div>
-                        </div>
-                        <div class="col-sm-6 col-xl">
-                            <div class="card stat-card h-100 p-3">
-                                <div class="d-flex justify-content-between align-items-start">
-                                    <div><p class="text-muted small mb-2">Perlu Perbaikan</p><h3 class="fw-bold mb-0">{{ $barangRusak }}</h3></div>
-                                    <div class="stat-icon rounded-3 d-flex align-items-center justify-content-center"><i class="bi bi-tools fs-5"></i></div>
-                                </div>
-                                @if ($barangRusak > 0)
-                                    <small class="text-warning mt-3"><i class="bi bi-exclamation-triangle"></i> Butuh perbaikan/servis</small>
-                                @else
-                                    <small class="text-success mt-3"><i class="bi bi-check-circle"></i> Semua kondisi terpantau</small>
-                                @endif
-                            </div>
-                        </div>
-                        <div class="col-sm-6 col-xl" id="peminjaman-terlambat">
-                            <div class="card stat-card h-100 p-3">
-                                <div class="d-flex justify-content-between align-items-start">
-                                    <div><p class="text-muted small mb-2">Peminjaman Terlambat</p><h3 class="fw-bold mb-0">{{ $peminjamanTerlambat }}</h3></div>
-                                    <div class="stat-icon rounded-3 d-flex align-items-center justify-content-center"><i class="bi bi-exclamation-triangle-fill fs-5"></i></div>
-                                </div>
-                                @if ($peminjamanTerlambat > 0)
-                                    <small class="text-danger mt-3"><i class="bi bi-arrow-up"></i> Perlu tindakan langsung</small>
-                                @else
-                                    <small class="text-success mt-3"><i class="bi bi-check-circle"></i> Tidak ada keterlambatan</small>
-                                @endif
-                            </div>
-                        </div>
-                    </section>
+                    @if (Auth::user()->isAdmin())
+                        @include('dashboard.admin')
                     @else
-                    {{-- ===== USER STATS CARDS ===== --}}
-                    <section class="row g-4 stats-grid-4 mb-4" id="inventaris">
-                        <div class="col-sm-6 col-xl-3">
-                            <div class="card stat-card h-100 p-3">
-                                <div class="d-flex justify-content-between align-items-start">
-                                    <div><p class="text-muted small mb-2">Aset Aktif Saya</p><h3 class="fw-bold mb-0">{{ $userAktif }}</h3></div>
-                                    <div class="stat-icon rounded-3 d-flex align-items-center justify-content-center"><i class="bi bi-box-seam fs-5"></i></div>
-                                </div>
-                                @if ($userAktif > 0)
-                                    <small class="text-success mt-3"><i class="bi bi-arrow-up"></i> Sedang digunakan</small>
-                                @else
-                                    <small class="text-muted mt-3"><i class="bi bi-dash"></i> Belum ada aset dipinjam</small>
-                                @endif
-                            </div>
-                        </div>
-                        <div class="col-sm-6 col-xl-3">
-                            <div class="card stat-card h-100 p-3">
-                                <div class="d-flex justify-content-between align-items-start">
-                                    <div><p class="text-muted small mb-2">Menunggu Admin</p><h3 class="fw-bold mb-0">{{ $userMenunggu }}</h3></div>
-                                    <div class="stat-icon rounded-3 d-flex align-items-center justify-content-center"><i class="bi bi-hourglass-split fs-5"></i></div>
-                                </div>
-                                @if ($userMenunggu > 0)
-                                    <small class="text-warning mt-3"><i class="bi bi-clock"></i> Menunggu persetujuan</small>
-                                @else
-                                    <small class="text-muted mt-3"><i class="bi bi-dash"></i> Tidak ada pengajuan</small>
-                                @endif
-                            </div>
-                        </div>
-                        <div class="col-sm-6 col-xl-3">
-                            <div class="card stat-card h-100 p-3">
-                                <div class="d-flex justify-content-between align-items-start">
-                                    <div><p class="text-muted small mb-2">Status Terlambat</p><h3 class="fw-bold mb-0">{{ $userTerlambat }}</h3></div>
-                                    <div class="stat-icon rounded-3 d-flex align-items-center justify-content-center"><i class="bi bi-exclamation-triangle-fill fs-5"></i></div>
-                                </div>
-                                @if ($userTerlambat > 0)
-                                    <small class="text-danger mt-3"><i class="bi bi-arrow-up"></i> Perlu segera dikembalikan</small>
-                                @else
-                                    <small class="text-success mt-3"><i class="bi bi-check-circle"></i> Tidak ada keterlambatan</small>
-                                @endif
-                            </div>
-                        </div>
-                        <div class="col-sm-6 col-xl-3">
-                            <div class="card stat-card h-100 p-3">
-                                <div class="d-flex justify-content-between align-items-start">
-                                    <div><p class="text-muted small mb-2">Riwayat Selesai</p><h3 class="fw-bold mb-0">{{ $userSelesai }}</h3></div>
-                                    <div class="stat-icon rounded-3 d-flex align-items-center justify-content-center"><i class="bi bi-check-circle fs-5"></i></div>
-                                </div>
-                                @if ($userSelesai > 0)
-                                    <small class="text-primary mt-3"><i class="bi bi-check2"></i> Total dikembalikan</small>
-                                @else
-                                    <small class="text-muted mt-3"><i class="bi bi-dash"></i> Belum ada riwayat</small>
-                                @endif
-                            </div>
-                        </div>
-                    </section>
-                    @endif
-
-                    @if (Auth::user()->role !== 'admin')
-                        <section class="mb-4" id="peminjaman-saya">
-                            <div class="d-flex justify-content-between align-items-center mb-3">
-                                <div>
-                                    <h2 class="h5 fw-bold mb-1">Peminjaman Saya</h2>
-                                    <p class="text-muted small mb-0">Tandai barang setelah diserahkan kembali.</p>
-                                </div>
-                            </div>
-                            <div class="card content-card">
-                                <div class="card-body p-0">
-                                    @forelse ($peminjamanAktif as $peminjaman)
-                                        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 border-bottom p-3 p-md-4">
-                                            <div>
-                                                <div class="fw-semibold">{{ $peminjaman->barang->nama_barang ?? 'Barang tidak ditemukan' }}</div>
-                                                <small class="text-muted">
-                                                    {{ $peminjaman->barang->kode_barang ?? '-' }}
-                                                    @if ($peminjaman->tgl_kembali)
-                                                        · Rencana kembali {{ $peminjaman->tgl_kembali->format('d M Y, H:i') }}
-                                                    @endif
-                                                </small>
-                                            </div>
-                                            <form method="POST" action="{{ route('loans.return', $peminjaman->id_pinjam) }}" id="returnForm-{{ $peminjaman->id_pinjam }}">
-                                                @csrf
-                                                <button type="button" class="btn btn-sm btn-outline-success text-nowrap btn-confirm-return"
-                                                    data-form-id="returnForm-{{ $peminjaman->id_pinjam }}"
-                                                    data-barang-name="{{ $peminjaman->barang->nama_barang ?? 'Barang' }}">
-                                                    <i class="bi bi-box-arrow-in-down me-1"></i>Tandai Dikembalikan
-                                                </button>
-                                            </form>
-                                        </div>
-                                    @empty
-                                        <div class="text-center py-4 text-muted">Tidak ada barang yang sedang Anda pinjam.</div>
-                                    @endforelse
-                                </div>
-                            </div>
-                        </section>
+                        @include('dashboard.user')
                     @endif
 
                     <section class="row g-4" id="laporan">
-                        <div class="{{ Auth::user()->role === 'admin' ? 'col-lg-8' : 'col-12' }}">
+                        <div class="{{ Auth::user()->isAdmin() ? 'col-lg-8' : 'col-12' }}">
                             <div class="card content-card h-100">
                                 <div class="card-body p-4">
                                     <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
@@ -252,7 +71,7 @@
 
                                     <div class="row g-3 g-lg-4">
                                         @forelse($barangTerbaru as $barang)
-                                            <div class="{{ Auth::user()->role === 'admin' ? 'col-12 col-sm-6' : 'col-12 col-sm-6 col-lg-4' }}">
+                                            <div class="{{ Auth::user()->isAdmin() ? 'col-12 col-sm-6' : 'col-12 col-sm-6 col-lg-4' }}">
                                                 <div class="card h-100 asset-card border-0 shadow-sm overflow-hidden" style="background: #ffffff; border: 1px solid #edf2f7 !important;">
                                                     {{-- Foto Aset & Status Overlay --}}
                                                     <div class="asset-card-img-wrapper position-relative" style="height: 160px;">
@@ -321,7 +140,7 @@
                                                                 <i class="bi bi-eye me-1"></i>Detail
                                                             </button>
 
-                                                            @if (Auth::user()->role === 'admin')
+                                                            @if (Auth::user()->isAdmin())
                                                                 <a href="{{ route('qr.labels', ['kode_barang' => $barang->kode_barang]) }}" class="btn btn-sm btn-outline-primary flex-grow-1 text-nowrap">
                                                                     <i class="bi bi-printer me-1"></i>Label QR
                                                                 </a>
@@ -352,7 +171,7 @@
                             </div>
                         </div>
 
-                        @if (Auth::user()->role === 'admin')
+                        @if (Auth::user()->isAdmin())
                             <div class="col-lg-4 dashboard-quick-actions-panel">
                                 <div class="card content-card h-100">
                                     <div class="card-body p-4">
@@ -381,7 +200,7 @@
             </main>
         </div>
 
-        @if (Auth::user()->role === 'admin')
+        @if (Auth::user()->isAdmin())
             <div class="tablet-quick-actions dropup">
                 <button class="quick-actions-fab-button" type="button" id="tabletQuickActionsToggle"
                     data-bs-toggle="dropdown" aria-expanded="false" aria-label="Buka aksi cepat" title="Aksi cepat">
@@ -402,7 +221,7 @@
         @endif
 
         <div class="mobile-primary-action">
-            @if (Auth::user()->role === 'admin')
+            @if (Auth::user()->isAdmin())
                 <button class="quick-actions-fab-button" type="button" data-bs-toggle="modal"
                     data-bs-target="#newAssetModal" aria-label="Tambah barang" title="Tambah barang">
                     <i class="bi bi-plus-lg" aria-hidden="true"></i>
@@ -504,7 +323,7 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-light" data-bs-dismiss="modal">Tutup</button>
-                    @if (Auth::user()->role !== 'admin')
+                    @if (!Auth::user()->isAdmin())
                         <button type="button" class="btn btn-primary d-none" id="detailModalBorrowBtn">
                             <i class="bi bi-box-arrow-up-right me-1"></i>Pinjam Barang Ini
                         </button>

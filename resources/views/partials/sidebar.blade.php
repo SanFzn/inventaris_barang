@@ -21,21 +21,21 @@
         <a class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}" aria-label="Dashboard" title="Dashboard">
             <i class="bi bi-grid-1x2-fill me-2"></i><span class="sidebar-link-label">Dashboard</span>
         </a>
-        <a class="nav-link {{ request()->routeIs('assets.*') ? 'active' : '' }}" href="{{ route('assets.index') }}" aria-label="{{ Auth::user()->role === 'admin' ? 'Kelola Aset' : 'Daftar Aset' }}" title="{{ Auth::user()->role === 'admin' ? 'Kelola Aset' : 'Daftar Aset' }}">
+        <a class="nav-link {{ request()->routeIs('assets.*') ? 'active' : '' }}" href="{{ route('assets.index') }}" aria-label="{{ Auth::user()->isAdmin() ? 'Kelola Aset' : 'Daftar Aset' }}" title="{{ Auth::user()->isAdmin() ? 'Kelola Aset' : 'Daftar Aset' }}">
             <i class="bi bi-boxes me-2"></i>
-            <span class="sidebar-link-label">{{ Auth::user()->role === 'admin' ? 'Kelola Aset' : 'Daftar Aset' }}</span>
+            <span class="sidebar-link-label">{{ Auth::user()->isAdmin() ? 'Kelola Aset' : 'Daftar Aset' }}</span>
         </a>
         <a class="nav-link {{ request()->routeIs('qr.index') ? 'active' : '' }}" href="{{ route('qr.index') }}" aria-label="Pindai dan Lacak QR" title="Pindai dan Lacak QR">
             <i class="bi bi-qr-code-scan me-2"></i><span class="sidebar-link-label">Pindai dan Lacak QR</span>
         </a>
-        @if (Auth::user()->role !== 'admin')
+        @if (!Auth::user()->isAdmin())
             <a class="nav-link {{ request()->routeIs('loans.my') ? 'active' : '' }}" href="{{ route('loans.my') }}" aria-label="Peminjaman Saya" title="Peminjaman Saya">
                 <i class="bi bi-clock-history me-2"></i><span class="sidebar-link-label">Peminjaman Saya</span>
             </a>
         @endif
-        @if (Auth::user()->role === 'admin')
-            <a class="nav-link {{ request()->routeIs('approvals.*') ? 'active' : '' }}" href="{{ route('approvals.index') }}" aria-label="Kelola Persetujuan" title="Kelola Persetujuan">
-                <i class="bi bi-clipboard-check me-2"></i><span class="sidebar-link-label">Kelola Persetujuan</span>
+        @if (Auth::user()->isAdmin())
+            <a class="nav-link {{ request()->routeIs('approvals.*') ? 'active' : '' }}" href="{{ route('approvals.index') }}" aria-label="Kelola Peminjaman" title="Kelola Peminjaman">
+                <i class="bi bi-clipboard-check me-2"></i><span class="sidebar-link-label">Kelola Peminjaman</span>
                 <span class="badge bg-danger rounded-pill px-2 ms-auto {{ ($pendingApprovalsCount ?? 0) > 0 ? '' : 'd-none' }}" id="sidebar-approvals-badge">
                     {{ $pendingApprovalsCount ?? 0 }}
                 </span>
@@ -50,7 +50,7 @@
                 <span class="badge rounded-pill ms-auto sidebar-notification-badge">{{ $notificationUnreadCount }}</span>
             @endif
         </a>
-        @if (Auth::user()->role === 'admin')
+        @if (Auth::user()->isAdmin())
             <a class="nav-link {{ request()->routeIs('qr.labels') ? 'active' : '' }}" href="{{ route('qr.labels') }}" aria-label="Cetak Label QR" title="Cetak Label QR">
                 <i class="bi bi-printer me-2"></i><span class="sidebar-link-label">Cetak Label QR</span>
             </a>

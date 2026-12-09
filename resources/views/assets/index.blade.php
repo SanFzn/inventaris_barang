@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ Auth::user()->role === 'admin' ? 'Kelola Aset' : 'Daftar Aset' }} | Inventaris Barang</title>
+    <title>{{ Auth::user()->isAdmin() ? 'Kelola Aset' : 'Daftar Aset' }} | Inventaris Barang</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css">
     <link rel="stylesheet" href="{{ asset('css/dashboard.css') }}">
@@ -24,7 +24,7 @@
         </main>
     </div>
 
-    @if (Auth::user()->role === 'admin')
+    @if (Auth::user()->isAdmin())
         @include('assets.partials.create-modal')
         @include('assets.partials.edit-modals')
         @include('assets.partials.delete-modal')
@@ -84,7 +84,7 @@
             </div>
         </div>
 
-        {{-- Modal Pinjam Barang untuk User --}}
+        {{-- Modal Pinjam Barang untuk Karyawan --}}
         <div class="modal fade" id="borrowAssetModal" tabindex="-1" aria-labelledby="borrowAssetModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content border-0 shadow">

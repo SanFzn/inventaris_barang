@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Kelola Persetujuan | Inventaris Barang</title>
+    <title>Kelola Peminjaman | Inventaris Barang</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css">
     <link rel="stylesheet" href="{{ asset('css/dashboard.css') }}">
@@ -18,7 +18,7 @@
             <div class="p-4 p-lg-5">
                 <div class="d-flex justify-content-between align-items-center mb-4">
                     <div>
-                        <h1 class="h3 fw-bold mb-1">Kelola Persetujuan</h1>
+                        <h1 class="h3 fw-bold mb-1">Kelola Peminjaman</h1>
                         <p class="text-muted mb-0">{{ $peminjamans->count() }} pengajuan menunggu persetujuan.</p>
                     </div>
                 </div>
@@ -54,7 +54,7 @@
                                 <tbody>
                                     @foreach ($peminjamans as $peminjaman)
                                         <tr>
-                                            <td>{{ $peminjaman->user->name ?? 'User tidak ditemukan' }}</td>
+                                            <td>{{ $peminjaman->user->name ?? 'Karyawan tidak ditemukan' }}</td>
                                             <td>
                                                 <div class="fw-semibold">{{ $peminjaman->barang->nama_barang ?? 'Barang tidak ditemukan' }}</div>
                                                 <small class="text-muted">{{ $peminjaman->barang->kode_barang ?? '-' }}</small>

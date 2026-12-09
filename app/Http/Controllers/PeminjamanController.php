@@ -13,7 +13,7 @@ class PeminjamanController extends Controller
     {
         $query = Peminjaman::with(['user', 'barang'])->latest('id_pinjam');
 
-        if ($request->user()->role !== 'admin') {
+        if (!$request->user()->isAdmin()) {
             $query->where('id_user', $request->user()->id_user);
         }
         if ($request->filled('status_pinjam')) {
@@ -46,7 +46,7 @@ class PeminjamanController extends Controller
             'count' => $pending->count(),
             'latest' => $latest ? [
                 'id_pinjam' => $latest->id_pinjam,
-                'user_name' => $latest->user->name ?? 'User',
+                'user_name' => $latest->user->name ?? 'Karyawan',
                 'barang_nama' => $latest->barang->nama_barang ?? 'Barang',
                 'tgl' => optional($latest->tgl_pinjam)->diffForHumans() ?? 'Baru saja',
             ] : null,
@@ -81,7 +81,7 @@ class PeminjamanController extends Controller
 
     public function show(Peminjaman $peminjaman)
     {
-        if (request()->user()->role !== 'admin' && $peminjaman->id_user !== request()->user()->id_user) {
+        if (!request()->user()->isAdmin() && $peminjaman->id_user !== request()->user()->id_user) {
             return response()->json(['message' => 'Akses ditolak.'], 403);
         }
 
@@ -128,7 +128,7 @@ class PeminjamanController extends Controller
 
     public function returnItem(Request $request, Peminjaman $peminjaman)
     {
-        if ($request->user()->role !== 'admin' && $peminjaman->id_user !== $request->user()->id_user) {
+        if (!$request->user()->isAdmin() && $peminjaman->id_user !== $request->user()->id_user) {
             if ($request->expectsJson()) {
                 return response()->json(['message' => 'Akses ditolak.'], 403);
             }

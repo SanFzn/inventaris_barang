@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 
 class UserController extends Controller
 {
@@ -15,6 +16,10 @@ class UserController extends Controller
     public function index(Request $request)
     {
         $query = User::where('id_user', '!=', Auth::id());
+
+        if (!$request->user()->isSuperAdmin()) {
+            $query->where('role', '!=', 'super_admin');
+        }
 
         if ($request->filled('role')) {
             $query->where('role', $request->input('role'));
@@ -34,9 +39,8 @@ class UserController extends Controller
             'users'    => $users,
             'roleFilter' => $request->input('role', ''),
             'search'   => $request->input('q', ''),
-            'totalUsers'   => User::where('role', 'user')->count(),
             'totalKaryawan' => User::where('role', 'karyawan')->count(),
-            'totalAdmin'    => User::where('role', 'admin')->count(),
+            'totalAdmin'    => User::whereIn('role', ['admin', 'super_admin'])->count(),
         ]);
     }
 
@@ -49,11 +53,12 @@ class UserController extends Controller
             'username' => 'required|string|max:100|unique:users,username',
             'email'    => 'required|email|max:100|unique:users,email',
             'password' => 'required|string|min:6|confirmed',
-            'role'     => 'required|in:user,karyawan,admin',
+            'role'     => ['required', Rule::in($request->user()->assignableRoles())],
         ], [
             'username.unique' => 'Username sudah digunakan.',
             'email.unique'    => 'Email sudah digunakan.',
             'password.confirmed' => 'Konfirmasi password tidak cocok.',
+            'role.in' => 'Anda tidak berwenang menetapkan role tersebut.',
         ]);
 
         User::create([
@@ -72,15 +77,20 @@ class UserController extends Controller
      */
     public function update(Request $request, User $user)
     {
+        if ($user->isSuperAdmin() && !$request->user()->isSuperAdmin()) {
+            abort(403, 'Hanya super admin yang dapat mengubah akun super admin.');
+        }
+
         $request->validate([
             'username' => 'required|string|max:100|unique:users,username,' . $user->id_user . ',id_user',
             'email'    => 'required|email|max:100|unique:users,email,' . $user->id_user . ',id_user',
-            'role'     => 'required|in:user,karyawan,admin',
+            'role'     => ['required', Rule::in($request->user()->assignableRoles($user))],
             'password' => 'nullable|string|min:6|confirmed',
         ], [
             'username.unique' => 'Username sudah digunakan.',
             'email.unique'    => 'Email sudah digunakan.',
             'password.confirmed' => 'Konfirmasi password tidak cocok.',
+            'role.in' => 'Anda tidak berwenang menetapkan role tersebut.',
         ]);
 
         $user->username = $request->username;
@@ -106,6 +116,10 @@ class UserController extends Controller
         if ($user->id_user === Auth::id()) {
             return redirect()->route('users.index')
                 ->with('error', 'Anda tidak dapat menghapus akun Anda sendiri.');
+        }
+
+        if ($user->isAdmin() && !Auth::user()->isSuperAdmin()) {
+            abort(403, 'Hanya super admin yang dapat menghapus akun admin.');
         }
 
         $username = $user->username;

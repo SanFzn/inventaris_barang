@@ -58,7 +58,7 @@ class AuthController extends Controller
             'username' => $validated['name'],
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
-            'role' => 'user',
+            'role' => 'karyawan',
         ]);
 
         Auth::login($user);

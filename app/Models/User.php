@@ -37,6 +37,31 @@ class User extends Authenticatable
         return $this->username;
     }
 
+    public function isAdmin(): bool
+    {
+        return in_array($this->role, ['admin', 'super_admin'], true);
+    }
+
+    public function isSuperAdmin(): bool
+    {
+        return $this->role === 'super_admin';
+    }
+
+    public function assignableRoles(?self $target = null): array
+    {
+        $roles = ['karyawan'];
+
+        if ($this->isSuperAdmin() || $target?->role === 'admin') {
+            $roles[] = 'admin';
+        }
+
+        if ($this->isSuperAdmin() && $target?->role === 'super_admin') {
+            $roles[] = 'super_admin';
+        }
+
+        return $roles;
+    }
+
     /**
      * Return the URL for the profile photo, or null if not set.
      */

@@ -6,7 +6,7 @@
             </div>
             <h2 class="h5 fw-bold mb-1">Belum ada aset</h2>
             <p class="text-muted mb-3">Data aset akan tampil di halaman ini setelah ditambahkan.</p>
-            @if (Auth::user()->role === 'admin')
+            @if (Auth::user()->isAdmin())
                 <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addAssetModal">
                     <i class="bi bi-plus-lg me-1"></i>Tambah Aset Pertama
                 </button>
@@ -96,7 +96,7 @@
 
                                 {{-- Card Actions --}}
                                 <div class="d-flex justify-content-between align-items-center pt-3 border-top border-light mt-auto">
-                                    @if (Auth::user()->role === 'admin')
+                                    @if (Auth::user()->isAdmin())
                                         <a href="{{ route('qr.labels', ['kode_barang' => $barang->kode_barang]) }}" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1" title="Cetak label QR">
                                             <i class="bi bi-printer"></i>
                                             <span class="d-none d-sm-inline">Cetak Label</span>

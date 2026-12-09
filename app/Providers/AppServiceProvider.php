@@ -34,7 +34,7 @@ class AppServiceProvider extends ServiceProvider
             $unread = app(NotificationService::class)->getUnreadCount($user);
             $pendingCount = 0;
 
-            if ($user && $user->role === 'admin') {
+            if ($user && $user->isAdmin()) {
                 $pendingCount = Peminjaman::where('status_pinjam', 'menunggu')->count();
             }
 

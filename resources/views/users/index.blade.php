@@ -43,17 +43,8 @@
                 </section>
 
                 {{-- Stats Cards --}}
-                <section class="row g-4 stats-grid-4 mb-4">
-                    <div class="col-sm-6 col-xl-3">
-                        <div class="card stat-card h-100 p-3">
-                            <div class="d-flex justify-content-between align-items-start">
-                                <div><p class="text-muted small mb-2">Total User</p><h3 class="fw-bold mb-0">{{ $totalUsers }}</h3></div>
-                                <div class="stat-icon rounded-3 d-flex align-items-center justify-content-center"><i class="bi bi-person fs-5"></i></div>
-                            </div>
-                            <small class="text-muted mt-3"><i class="bi bi-dash"></i> Akun role user</small>
-                        </div>
-                    </div>
-                    <div class="col-sm-6 col-xl-3">
+                <section class="row g-4 mb-4">
+                    <div class="col-sm-6 col-xl-4">
                         <div class="card stat-card h-100 p-3">
                             <div class="d-flex justify-content-between align-items-start">
                                 <div><p class="text-muted small mb-2">Total Karyawan</p><h3 class="fw-bold mb-0">{{ $totalKaryawan }}</h3></div>
@@ -62,19 +53,19 @@
                             <small class="text-muted mt-3"><i class="bi bi-dash"></i> Akun role karyawan</small>
                         </div>
                     </div>
-                    <div class="col-sm-6 col-xl-3">
+                    <div class="col-sm-6 col-xl-4">
                         <div class="card stat-card h-100 p-3">
                             <div class="d-flex justify-content-between align-items-start">
                                 <div><p class="text-muted small mb-2">Total Admin</p><h3 class="fw-bold mb-0">{{ $totalAdmin }}</h3></div>
                                 <div class="stat-icon rounded-3 d-flex align-items-center justify-content-center"><i class="bi bi-shield-check fs-5"></i></div>
                             </div>
-                            <small class="text-muted mt-3"><i class="bi bi-dash"></i> Akun role admin</small>
+                            <small class="text-muted mt-3"><i class="bi bi-dash"></i> Akun admin dan super admin</small>
                         </div>
                     </div>
-                    <div class="col-sm-6 col-xl-3">
+                    <div class="col-sm-6 col-xl-4">
                         <div class="card stat-card h-100 p-3">
                             <div class="d-flex justify-content-between align-items-start">
-                                <div><p class="text-muted small mb-2">Total Semua</p><h3 class="fw-bold mb-0">{{ $totalUsers + $totalKaryawan + $totalAdmin }}</h3></div>
+                                <div><p class="text-muted small mb-2">Total Semua</p><h3 class="fw-bold mb-0">{{ $totalKaryawan + $totalAdmin }}</h3></div>
                                 <div class="stat-icon rounded-3 d-flex align-items-center justify-content-center"><i class="bi bi-people fs-5"></i></div>
                             </div>
                             <small class="text-primary mt-3"><i class="bi bi-people"></i> Seluruh pengguna</small>
@@ -104,9 +95,11 @@
                                 </div>
                                 <select name="role" class="form-select form-select-sm" style="max-width: 160px;" data-submit-on-change>
                                     <option value="">Semua Role</option>
-                                    <option value="user" {{ $roleFilter === 'user' ? 'selected' : '' }}>User</option>
                                     <option value="karyawan" {{ $roleFilter === 'karyawan' ? 'selected' : '' }}>Karyawan</option>
                                     <option value="admin" {{ $roleFilter === 'admin' ? 'selected' : '' }}>Admin</option>
+                                    @if (Auth::user()->isSuperAdmin())
+                                        <option value="super_admin" {{ $roleFilter === 'super_admin' ? 'selected' : '' }}>Super Admin</option>
+                                    @endif
                                 </select>
                                 @if($search || $roleFilter)
                                     <a href="{{ route('users.index') }}" class="btn btn-sm btn-light" title="Reset filter"><i class="bi bi-x-lg"></i></a>
@@ -135,14 +128,16 @@
                                     <div class="d-flex align-items-center gap-2 flex-shrink-0 flex-wrap">
                                         @php
                                             $roleColor = match($user->role) {
+                                                'super_admin' => 'bg-dark',
                                                 'admin'    => 'bg-danger',
                                                 'karyawan' => 'bg-warning text-dark',
                                                 default    => 'bg-primary',
                                             };
                                             $roleLabel = match($user->role) {
+                                                'super_admin' => 'Super Admin',
                                                 'admin'    => 'Admin',
                                                 'karyawan' => 'Karyawan',
-                                                default    => 'User',
+                                                default    => 'Karyawan',
                                             };
                                         @endphp
                                         <span class="badge {{ $roleColor }} px-3 py-2">{{ $roleLabel }}</span>
@@ -182,9 +177,11 @@
                                                     <div class="mb-3">
                                                         <label class="form-label fw-semibold">Role</label>
                                                         <select name="role" class="form-select" required>
-                                                            <option value="user"     {{ $user->role === 'user'     ? 'selected' : '' }}>User</option>
-                                                            <option value="karyawan" {{ $user->role === 'karyawan' ? 'selected' : '' }}>Karyawan</option>
-                                                            <option value="admin"    {{ $user->role === 'admin'    ? 'selected' : '' }}>Admin</option>
+                                                            @foreach (Auth::user()->assignableRoles($user) as $role)
+                                                                <option value="{{ $role }}" {{ $user->role === $role ? 'selected' : '' }}>
+                                                                    {{ ucwords(str_replace('_', ' ', $role)) }}
+                                                                </option>
+                                                            @endforeach
                                                         </select>
                                                     </div>
                                                     <div class="mb-3">
@@ -263,13 +260,14 @@
                         <div class="mb-3">
                             <label class="form-label fw-semibold">Role <span class="text-danger">*</span></label>
                             <select name="role" class="form-select" required>
-                                <option value="user" {{ old('role') === 'user' ? 'selected' : '' }}>User</option>
-                                <option value="karyawan" {{ old('role') === 'karyawan' ? 'selected' : '' }}>Karyawan</option>
-                                <option value="admin" {{ old('role') === 'admin' ? 'selected' : '' }}>Admin</option>
+                                @foreach (Auth::user()->assignableRoles() as $role)
+                                    <option value="{{ $role }}" {{ old('role') === $role ? 'selected' : '' }}>
+                                        {{ ucwords(str_replace('_', ' ', $role)) }}
+                                    </option>
+                                @endforeach
                             </select>
                             <div class="form-text text-muted small">
                                 <i class="bi bi-info-circle me-1"></i>
-                                <strong>User</strong>: dapat meminjam. &nbsp;
                                 <strong>Karyawan</strong>: dapat meminjam. &nbsp;
                                 <strong>Admin</strong>: akses penuh.
                             </div>

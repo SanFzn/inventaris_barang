@@ -9,7 +9,7 @@ class EnsureUserIsAdmin
 {
     public function handle(Request $request, Closure $next)
     {
-        if (!$request->user() || $request->user()->role !== 'admin') {
+        if (!$request->user() || !$request->user()->isAdmin()) {
             if ($request->expectsJson()) {
                 return response()->json(['message' => 'Akses hanya untuk admin.'], 403);
             }

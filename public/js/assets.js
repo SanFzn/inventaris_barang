@@ -51,7 +51,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }, { once: true });
     });
 
-    if (document.body.hasAttribute('data-user-role') && document.body.dataset.userRole !== 'admin') {
+    if (document.body.hasAttribute('data-user-role') && !['admin', 'super_admin'].includes(document.body.dataset.userRole)) {
         const borrowModal = document.getElementById('borrowAssetModal');
         const detailModal = document.getElementById('detailAssetModal');
 

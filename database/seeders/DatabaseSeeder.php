@@ -45,30 +45,30 @@ class DatabaseSeeder extends Seeder
         }
 
         User::updateOrCreate(
+            ['email' => 'superadmin@inventaris.local'],
+            [
+                'username' => 'adit',
+                'password' => Hash::make('superadmin123'),
+                'role' => 'super_admin',
+            ]
+        );
+
+        User::updateOrCreate(
             ['email' => 'admin@inventaris.local'],
             [
-                'username' => 'admin',
+                'username' => 'nopal',
                 'password' => Hash::make('admin123'),
                 'role' => 'admin',
             ]
         );
 
+
         User::updateOrCreate(
             ['email' => 'user1@inventaris.local'],
             [
-                'username' => 'user1',
+                'username' => 'isan',
                 'password' => Hash::make('user123'),
-                'role' => 'user',
-            ]
-        );
-
-
-        User::updateOrCreate(
-            ['email' => 'user2@inventaris.local'],
-            [
-                'username' => 'user2',
-                'password' => Hash::make('user223'),
-                'role' => 'user',
+                'role' => 'karyawan',
             ]
         );
     }
