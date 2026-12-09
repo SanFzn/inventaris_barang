@@ -47,7 +47,7 @@
                         <span class="company-info-number">02</span>
                         <div>
                             <h2>Visi</h2>
-                            <p>PT Cakrawala Global Yaksa adalah menjadi salah satu software developer diatas standar internasional yang memberikan solusi-solusi efektif dan efesien dengan teknologi kekinian.</p>
+                            <p>PT Cakrawala Global Yaksa adalah salah satu software developer diatas standar internasional yang memberikan solusi-solusi efektif dan efesien dengan teknologi kekinian.</p>
                         </div>
                     </article>
                     <article class="company-info">
@@ -64,7 +64,6 @@
                 <div class="login-panel-glow" aria-hidden="true"></div>
                 <div class="login-content">
                     <div class="login-heading">
-                        <span class="login-kicker"><span></span> AREA PENGGUNA</span>
                         <h2 id="login-title">Selamat datang</h2>
                         <p>Masuk untuk melanjutkan ke sistem inventaris Anda.</p>
                     </div>
