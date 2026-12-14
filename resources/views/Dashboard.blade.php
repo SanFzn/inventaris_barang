@@ -35,7 +35,13 @@
                         <div class="row align-items-center">
                             <div class="col-lg-8">
                                 <h2 class="fw-bold mb-2">Selamat Datang, {{ Auth::user()->name }}.</h2>
-                                <p class="mb-0 text-white-50">Pantau kondisi dan aktivitas inventaris dari satu tempat.</p>
+                                @if (Auth::user()->isSuperAdmin())
+                                    <p class="mb-0 text-white-50">Kelola pengguna, aset, persetujuan, dan seluruh aktivitas inventaris.</p>
+                                @elseif (Auth::user()->role === 'admin')
+                                    <p class="mb-0 text-white-50">Kelola aset, persetujuan peminjaman, dan aktivitas inventaris harian.</p>
+                                @else
+                                    <p class="mb-0 text-white-50">Lihat aset tersedia dan pantau pengajuan serta peminjaman Anda.</p>
+                                @endif
                             </div>
                         </div>
                     </section>
@@ -46,8 +52,33 @@
                         @include('dashboard.user')
                     @endif
 
+                    @if (Auth::user()->isAdmin())
+                        <section class="dashboard-quick-actions-panel mb-4">
+                            <div class="card content-card">
+                                <div class="card-body p-4">
+                                    <h2 class="h5 fw-bold mb-1">Aksi Cepat</h2>
+                                    <p class="small text-muted mb-4">Akses cepat ke fitur utama</p>
+                                    <div class="quick-actions">
+                                        <a class="quick-action" href="#newAssetModal" data-bs-toggle="modal">
+                                            <i class="bi bi-plus-circle"></i>
+                                            <span class="small fw-semibold">Tambah Aset</span>
+                                        </a>
+                                        <a class="quick-action" href="#scanQrModal" data-bs-toggle="modal">
+                                            <i class="bi bi-qr-code-scan"></i>
+                                            <span class="small fw-semibold">Pindai QR</span>
+                                        </a>
+                                        <a class="quick-action" href="{{ route('qr.labels') }}">
+                                            <i class="bi bi-printer"></i>
+                                            <span class="small fw-semibold">Cetak Label QR</span>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+                    @endif
+
                     <section class="row g-4" id="laporan">
-                        <div class="{{ Auth::user()->isAdmin() ? 'col-lg-8' : 'col-12' }}">
+                        <div class="col-12">
                             <div class="card content-card h-100">
                                 <div class="card-body p-4">
                                     <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
@@ -170,31 +201,6 @@
                                 </div>
                             </div>
                         </div>
-
-                        @if (Auth::user()->isAdmin())
-                            <div class="col-lg-4 dashboard-quick-actions-panel">
-                                <div class="card content-card h-100">
-                                    <div class="card-body p-4">
-                                        <h2 class="h5 fw-bold mb-1">Aksi Cepat</h2>
-                                        <p class="small text-muted mb-4">Akses cepat ke fitur utama</p>
-                                        <div class="quick-actions">
-                                            <a class="quick-action" href="#newAssetModal" data-bs-toggle="modal">
-                                                <i class="bi bi-plus-circle"></i>
-                                                <span class="small fw-semibold text-center">Tambah Aset</span>
-                                            </a>
-                                            <a class="quick-action" href="#scanQrModal" data-bs-toggle="modal">
-                                                <i class="bi bi-qr-code-scan"></i>
-                                                <span class="small fw-semibold text-center">Pindai QR</span>
-                                            </a>
-                                            <a class="quick-action" href="{{ route('qr.labels') }}">
-                                                <i class="bi bi-printer"></i>
-                                                <span class="small fw-semibold text-center">Cetak Label QR</span>
-                                            </a>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        @endif
                     </section>
                 </div>
             </main>

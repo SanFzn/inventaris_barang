@@ -322,6 +322,18 @@ main {
     gap: 1rem;
 }
 
+.dashboard-quick-actions-panel .quick-actions {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.dashboard-quick-actions-panel .quick-action {
+    aspect-ratio: auto;
+    min-height: 72px;
+    flex-direction: row;
+    justify-content: flex-start;
+    padding: 1rem;
+}
+
 .quick-action {
     aspect-ratio: 1;
     display: flex;

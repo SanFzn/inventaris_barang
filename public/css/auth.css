@@ -403,6 +403,55 @@
     font-size: 13px;
 }
 
+.login-contact {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 3px 12px;
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(35, 57, 71, .12);
+    font-size: 11px;
+}
+
+.login-contact-label,
+.login-contact-person {
+    color: var(--dark-blue);
+}
+
+.login-contact-label {
+    grid-column: 1;
+    grid-row: 1;
+}
+
+.login-contact-person {
+    grid-column: 1;
+    grid-row: 2;
+    font-weight: 700;
+}
+
+.login-contact-link {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--blue);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.login-contact-link:hover,
+.login-contact-link:focus-visible {
+    color: var(--dark-blue);
+}
+
+.login-contact-link:focus-visible {
+    outline: 3px solid rgba(36, 107, 253, .25);
+    outline-offset: 4px;
+    border-radius: 2px;
+}
+
 .login-footer {
     position: relative;
     z-index: 1;
@@ -533,6 +582,30 @@
 
     .login-heading h2 {
         font-size: 29px;
+    }
+
+    .login-contact {
+        grid-template-columns: 1fr;
+        gap: 3px;
+    }
+
+    .login-contact-label,
+    .login-contact-person,
+    .login-contact-link {
+        grid-column: 1;
+    }
+
+    .login-contact-label {
+        grid-row: 1;
+    }
+
+    .login-contact-person {
+        grid-row: 2;
+    }
+
+    .login-contact-link {
+        grid-row: 3;
+        margin-top: 5px;
     }
 }
 
