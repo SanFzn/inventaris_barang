@@ -9,6 +9,8 @@ use App\Models\Kategori;
 use App\Models\Lokasi;
 use App\Services\QrCodeService;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 
 class BarangController extends Controller
@@ -82,6 +84,10 @@ class BarangController extends Controller
         $data['kode_barang'] = $this->generateAssetCode($data['nama_barang']);
         $data['status'] = 'tersedia';
 
+        if ($request->hasFile('gambar')) {
+            $data['gambar'] = $this->storeAssetImage($request->file('gambar'));
+        }
+
         if ($request->hasFile('file_qr')) {
             $data['file_qr'] = $request->file('file_qr')->store('qr', 'public');
         }
@@ -122,6 +128,7 @@ class BarangController extends Controller
     public function update(UpdateBarangRequest $request, Barang $barang)
     {
         $data = $request->validated();
+        $oldImage = $barang->gambar;
 
         if ($request->hasFile('file_qr')) {
             if ($barang->file_qr) {
@@ -130,7 +137,17 @@ class BarangController extends Controller
             $data['file_qr'] = $request->file('file_qr')->store('qr', 'public');
         }
 
+        if ($request->hasFile('gambar')) {
+            $data['gambar'] = $this->storeAssetImage($request->file('gambar'));
+        } else {
+            unset($data['gambar']);
+        }
+
         $barang->update($data);
+        if ($request->hasFile('gambar')) {
+            $this->deleteAssetImage($oldImage);
+        }
+
         if (!$request->expectsJson()) {
             return redirect()->route('assets.index')->with('warning', 'Aset berhasil diperbarui.');
         }
@@ -151,11 +168,35 @@ class BarangController extends Controller
             }
         }
         $barang->delete();
+        $this->deleteAssetImage($barang->gambar);
         if (!request()->expectsJson()) {
             return redirect()->route('assets.index')->with('danger', 'Aset berhasil dihapus.');
         }
 
         return response()->json(['message' => 'Barang berhasil dihapus.']);
+    }
+
+    private function storeAssetImage(UploadedFile $image): string
+    {
+        $directory = public_path('uploads/foto-aset');
+        File::ensureDirectoryExists($directory);
+
+        $filename = $image->hashName();
+        $image->move($directory, $filename);
+
+        return 'foto-aset/' . $filename;
+    }
+
+    private function deleteAssetImage(?string $imagePath): void
+    {
+        if (!$imagePath) {
+            return;
+        }
+
+        $filePath = public_path('uploads/foto-aset/' . basename($imagePath));
+        if (is_file($filePath)) {
+            unlink($filePath);
+        }
     }
 
     public function generateQrImage($kodeBarang)

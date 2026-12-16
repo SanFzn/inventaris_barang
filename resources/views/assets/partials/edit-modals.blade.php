@@ -9,7 +9,7 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
                 </div>
 
-                <form method="POST" action="{{ route('assets.update', $barang) }}">
+                <form method="POST" action="{{ route('assets.update', $barang) }}" enctype="multipart/form-data">
                     @csrf
                     @method('PUT')
 
@@ -62,11 +62,25 @@
                             </div>
 
                             <div class="col-12">
+                                <label for="gambar_{{ $barang->id_barang }}" class="form-label">Foto aset</label>
+                                <div class="d-flex align-items-center gap-3">
+                                    <img src="{{ $barang->image_url }}" alt="Foto {{ $barang->nama_barang }}" width="96" height="72" class="rounded" style="object-fit: contain;">
+                                    <div class="flex-grow-1">
+                                        <input id="gambar_{{ $barang->id_barang }}" name="gambar" type="file" class="form-control @error('gambar') is-invalid @enderror" accept="image/jpeg,image/png,image/webp">
+                                        <div class="form-text">Pilih foto baru untuk mengganti gambar saat ini. Maksimal 2 MB.</div>
+                                        @error('gambar')
+                                            <div class="invalid-feedback d-block">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-12">
                                 <label for="spesifikasi_{{ $barang->id_barang }}" class="form-label fw-semibold">Deskripsi / Spesifikasi <span class="text-danger">*</span></label>
-                                <textarea id="spesifikasi_{{ $barang->id_barang }}" name="spesifikasi" class="form-control asset-desc-input @error('spesifikasi') is-invalid @enderror" rows="4" placeholder="Tuliskan deskripsi lengkap atau spesifikasi barang minimal 10 kata..." required>{{ $barang->spesifikasi }}</textarea>
+                                <textarea id="spesifikasi_{{ $barang->id_barang }}" name="spesifikasi" class="form-control asset-desc-input @error('spesifikasi') is-invalid @enderror" rows="4" placeholder="Tuliskan deskripsi barang minimal 5 kata..." required>{{ $barang->spesifikasi }}</textarea>
                                 <div class="form-text d-flex justify-content-between align-items-center mt-1">
-                                    <span class="text-muted small">Wajib mendeskripsikan barang minimal 10 kata.</span>
-                                    <span class="word-counter text-muted small fw-semibold">0 / 10 kata</span>
+                                    <span class="text-muted small">Deskripsi barang minimal 5 kata.</span>
+                                    <span class="word-counter text-muted small fw-semibold">0 / 5 kata</span>
                                 </div>
                                 @error('spesifikasi')
                                     <div class="invalid-feedback d-block">{{ $message }}</div>

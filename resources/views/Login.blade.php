@@ -131,7 +131,7 @@
 
                     <div class="login-contact">
                         <span class="login-contact-label">Butuh bantuan?</span>
-                        <span class="login-contact-person">{{ $contactName ?? 'Contact Person (Adit)' }}</span>
+                        <span class="login-contact-person">{{ $contactName ?? 'Contact Person (nopal)' }}</span>
                         <a href="tel:081234567890" class="login-contact-link">
                             <i class="bi bi-telephone" aria-hidden="true"></i>
                             <span>0812-3456-7890</span>

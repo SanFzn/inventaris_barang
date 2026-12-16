@@ -101,12 +101,23 @@
                                 <input type="hidden" name="id_barang" id="borrowAssetId">
                             </div>
                             <div class="mb-3">
+                                <label for="borrowStartDate" class="form-label">Tanggal pinjam</label>
+                                <input id="borrowStartDate" name="tgl_pinjam" type="datetime-local" class="form-control" value="{{ old('tgl_pinjam', now()->format('Y-m-d\TH:i')) }}" required>
+                                @error('tgl_pinjam')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
+                            </div>
+                            <div class="mb-3">
                                 <label for="borrowReturnDate" class="form-label">Rencana tanggal kembali</label>
-                                <input id="borrowReturnDate" name="tgl_kembali" type="datetime-local" class="form-control" required>
+                                <input id="borrowReturnDate" name="tgl_kembali" type="datetime-local" class="form-control" value="{{ old('tgl_kembali') }}" required>
+                                @error('tgl_kembali')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
                             </div>
                             <div>
                                 <label for="borrowNote" class="form-label">Keterangan</label>
-                                <textarea id="borrowNote" name="keterangan" class="form-control" rows="3" placeholder="Keperluan peminjaman" required></textarea>
+                                <textarea id="borrowNote" name="keterangan" class="form-control loan-note-input" rows="3" placeholder="Jelaskan keperluan peminjaman (minimal 5 kata)" required>{{ old('keterangan') }}</textarea>
+                                <div class="form-text d-flex justify-content-between">
+                                    <span>Jelaskan keperluan peminjaman dengan minimal 5 kata.</span>
+                                    <span class="word-counter text-danger small fw-semibold">0 / 5 kata</span>
+                                </div>
+                                @error('keterangan')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
                             </div>
                         </div>
                         <div class="modal-footer">

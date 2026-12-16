@@ -126,7 +126,7 @@ document.addEventListener("DOMContentLoaded", () => {
     function initWordCounter(textarea) {
         const wrapper = textarea.closest("div") || textarea.parentElement;
         const counter = wrapper ? wrapper.querySelector(".word-counter") : null;
-        const minWords = 10;
+        const minWords = 5;
 
         function update() {
             const words = countWords(textarea.value);
@@ -135,7 +135,8 @@ document.addEventListener("DOMContentLoaded", () => {
             if (words < minWords) {
                 counter.textContent = `${words} / ${minWords} kata (kurang ${minWords - words} kata)`;
                 counter.className = "word-counter text-danger small fw-semibold";
-                textarea.setCustomValidity(`Deskripsi / spesifikasi wajib diisi minimal ${minWords} kata (saat ini ${words} kata).`);
+                const fieldName = textarea.name === 'keterangan' ? 'Keterangan peminjaman' : 'Deskripsi / spesifikasi';
+                textarea.setCustomValidity(`${fieldName} wajib diisi minimal ${minWords} kata (saat ini ${words} kata).`);
             } else {
                 counter.textContent = `${words} / ${minWords} kata ✓`;
                 counter.className = "word-counter text-success small fw-semibold";
@@ -147,5 +148,5 @@ document.addEventListener("DOMContentLoaded", () => {
         update();
     }
 
-    document.querySelectorAll(".asset-desc-input, textarea[name='spesifikasi']").forEach(initWordCounter);
+    document.querySelectorAll(".asset-desc-input, textarea[name='spesifikasi'], .loan-note-input").forEach(initWordCounter);
 });

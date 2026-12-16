@@ -59,7 +59,22 @@ class PeminjamanController extends Controller
             'id_barang' => 'required|exists:barang,id_barang',
             'tgl_kembali' => 'nullable|date|after_or_equal:tgl_pinjam',
             'tgl_pinjam' => 'nullable|date',
-            'keterangan' => 'nullable|string',
+            'keterangan' => [
+                'nullable',
+                'string',
+                function ($attribute, $value, $fail) {
+                    if ($value !== null) {
+                        $wordCount = preg_match_all('/\S+/u', trim(strip_tags((string) $value)));
+                        if ($wordCount < 5) {
+                            $fail("Keterangan peminjaman wajib diisi minimal 5 kata. Saat ini baru {$wordCount} kata.");
+                        }
+                    }
+                },
+            ],
+        ], [
+            'tgl_pinjam.date' => 'Tanggal pinjam tidak valid.',
+            'tgl_kembali.date' => 'Tanggal kembali tidak valid.',
+            'tgl_kembali.after_or_equal' => 'Tanggal kembali tidak boleh sebelum tanggal pinjam.',
         ]);
 
         $barang = Barang::findOrFail($data['id_barang']);

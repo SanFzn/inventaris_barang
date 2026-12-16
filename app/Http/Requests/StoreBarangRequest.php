@@ -16,6 +16,7 @@ class StoreBarangRequest extends FormRequest
         return [
             'kode_barang' => 'nullable|string|max:50',
             'nama_barang' => 'required|string|max:100',
+            'gambar' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
             'id_kategori' => 'required|exists:kategori,id_kategori',
             'id_lokasi' => 'required|exists:lokasi,id_lokasi',
             'spesifikasi' => [
@@ -23,8 +24,8 @@ class StoreBarangRequest extends FormRequest
                 'string',
                 function ($attribute, $value, $fail) {
                     $wordCount = preg_match_all('/\S+/u', trim(strip_tags((string) $value)));
-                    if ($wordCount < 10) {
-                        $fail("Deskripsi / spesifikasi wajib diisi minimal 10 kata. Saat ini baru {$wordCount} kata.");
+                    if ($wordCount < 5) {
+                        $fail("Deskripsi / spesifikasi wajib diisi minimal 5 kata. Saat ini baru {$wordCount} kata.");
                     }
                 },
             ],
@@ -36,7 +37,10 @@ class StoreBarangRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'spesifikasi.required' => 'Deskripsi / spesifikasi barang wajib diisi minimal 10 kata.',
+            'spesifikasi.required' => 'Deskripsi / spesifikasi barang wajib diisi minimal 5 kata.',
+            'gambar.image' => 'Foto aset harus berupa gambar.',
+            'gambar.mimes' => 'Format foto aset harus JPG, PNG, atau WebP.',
+            'gambar.max' => 'Ukuran foto aset maksimal 2 MB.',
         ];
     }
 }

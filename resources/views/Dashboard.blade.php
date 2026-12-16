@@ -30,6 +30,9 @@
                             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
                         </div>
                     @endif
+                    @if ($errors->any())
+                        <div class="alert alert-danger mb-4" role="alert">{{ $errors->first() }}</div>
+                    @endif
 
                     <section class="welcome-panel rounded-3 p-4 p-lg-4 mb-4">
                         <div class="row align-items-center">
@@ -102,12 +105,11 @@
 
                                     <div class="row g-3 g-lg-4">
                                         @forelse($barangTerbaru as $barang)
-                                            <div class="{{ Auth::user()->isAdmin() ? 'col-12 col-sm-6' : 'col-12 col-sm-6 col-lg-4' }}">
+                                            <div class="col-12 col-sm-6 col-lg-4">
                                                 <div class="card h-100 asset-card border-0 shadow-sm overflow-hidden" style="background: #ffffff; border: 1px solid #edf2f7 !important;">
                                                     {{-- Foto Aset & Status Overlay --}}
-                                                    <div class="asset-card-img-wrapper position-relative" style="height: 160px;">
-                                                        <img src="{{ $barang->image_url }}" alt="{{ $barang->nama_barang }}" class="asset-card-img" data-fallback-src="https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=600&q=80" loading="lazy">
-                                                        
+                                                    <div class="asset-card-img-wrapper position-relative">
+                                                        <img src="{{ $barang->image_url }}" alt="{{ $barang->nama_barang }}" class="asset-card-img" data-fallback-src="{{ asset('images/asset-placeholder.svg') }}" loading="lazy">
                                                         <div class="position-absolute top-0 start-0 w-100 p-2.5 d-flex justify-content-between align-items-center">
                                                             <span class="badge bg-dark bg-opacity-75 text-white font-monospace backdrop-blur px-2 py-1 shadow-sm">
                                                                 <i class="bi bi-upc me-1"></i>{{ $barang->kode_barang }}
@@ -262,12 +264,23 @@
                             </select>
                         </div>
                         <div class="mb-3">
-                            <label for="borrowReturnDate" class="form-label">Rencana tanggal kembali</label>
-                            <input id="borrowReturnDate" name="tgl_kembali" type="datetime-local" class="form-control">
+                            <label for="borrowStartDate" class="form-label">Tanggal pinjam</label>
+                            <input id="borrowStartDate" name="tgl_pinjam" type="datetime-local" class="form-control" value="{{ old('tgl_pinjam', now()->format('Y-m-d\TH:i')) }}" required>
+                            @error('tgl_pinjam')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
                         </div>
-                        <div>
+                        <div class="mb-3">
+                            <label for="borrowReturnDate" class="form-label">Rencana tanggal kembali</label>
+                            <input id="borrowReturnDate" name="tgl_kembali" type="datetime-local" class="form-control" value="{{ old('tgl_kembali') }}">
+                            @error('tgl_kembali')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
+                        </div>
+                        <div class="mb-3">
                             <label for="borrowNote" class="form-label">Keterangan</label>
-                            <textarea id="borrowNote" name="keterangan" class="form-control" rows="3" placeholder="Keperluan peminjaman" required></textarea>
+                            <textarea id="borrowNote" name="keterangan" class="form-control loan-note-input" rows="3" placeholder="Jelaskan keperluan peminjaman (minimal 5 kata)" required>{{ old('keterangan') }}</textarea>
+                            <div class="form-text d-flex justify-content-between">
+                                <span>Jelaskan keperluan peminjaman dengan minimal 5 kata.</span>
+                                <span class="word-counter text-danger small fw-semibold">0 / 5 kata</span>
+                            </div>
+                            @error('keterangan')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
                         </div>
                     </div>
                     <div class="modal-footer">
@@ -419,7 +432,7 @@
                     <h2 class="modal-title h5 fw-bold" id="newAssetModalLabel"><i class="bi bi-box-seam me-2 text-primary"></i>Tambah Aset Baru</h2>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
                 </div>
-                <form action="{{ route('assets.store') }}" method="POST">
+                <form action="{{ route('assets.store') }}" method="POST" enctype="multipart/form-data">
                     @csrf
                     <div class="modal-body">
                         <div class="row g-3 mb-3">
@@ -456,6 +469,14 @@
                                 <label for="tgl_pembelian" class="form-label">Tanggal pembelian</label>
                                 <input id="tgl_pembelian" name="tgl_pembelian" type="date" class="form-control" value="{{ old('tgl_pembelian') }}" required>
                             </div>
+                            <div class="col-12">
+                                <label for="dashboardAssetImage" class="form-label">Foto aset</label>
+                                <input id="dashboardAssetImage" name="gambar" type="file" class="form-control @error('gambar') is-invalid @enderror" accept="image/jpeg,image/png,image/webp">
+                                <div class="form-text">Opsional. Format JPG, PNG, atau WebP, maksimal 2 MB.</div>
+                                @error('gambar')
+                                    <div class="invalid-feedback d-block">{{ $message }}</div>
+                                @enderror
+                            </div>
                             <div class="col-md-6">
                                 <label for="harga" class="form-label">Harga</label>
                                 <div class="input-group">
@@ -467,10 +488,10 @@
                         </div>
                         <div>
                             <label for="assetDescription" class="form-label fw-semibold">Deskripsi / Spesifikasi <span class="text-danger">*</span></label>
-                            <textarea class="form-control asset-desc-input" id="assetDescription" name="spesifikasi" rows="4" placeholder="Tuliskan deskripsi lengkap atau spesifikasi barang minimal 10 kata..." required></textarea>
+                            <textarea class="form-control asset-desc-input" id="assetDescription" name="spesifikasi" rows="4" placeholder="Tuliskan deskripsi barang minimal 5 kata..." required></textarea>
                             <div class="form-text d-flex justify-content-between align-items-center mt-1">
-                                <span class="text-muted small">Wajib mendeskripsikan barang minimal 10 kata.</span>
-                                <span class="word-counter text-danger small fw-semibold">0 / 10 kata</span>
+                                <span class="text-muted small">Deskripsi barang minimal 5 kata.</span>
+                                <span class="word-counter text-danger small fw-semibold">0 / 5 kata</span>
                             </div>
                         </div>
                     </div>

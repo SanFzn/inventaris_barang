@@ -277,7 +277,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function initWordCounter(textarea) {
         const wrapper = textarea.closest('div') || textarea.parentElement;
         const counter = wrapper ? wrapper.querySelector('.word-counter') : null;
-        const minWords = 10;
+        const minWords = 5;
 
         function update() {
             const words = countWords(textarea.value);
