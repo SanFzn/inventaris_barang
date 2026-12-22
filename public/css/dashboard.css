@@ -142,12 +142,6 @@ main {
     object-fit: cover;
 }
 
-.detail-asset-image--qr {
-    padding: 1.25rem;
-    background: #fff;
-    object-fit: contain;
-}
-
 .detail-asset-heading .badge {
     margin-bottom: 0.65rem;
     border-radius: 2rem;

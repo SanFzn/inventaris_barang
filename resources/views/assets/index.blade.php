@@ -40,7 +40,7 @@
                         <div class="row g-3 detail-asset-layout">
                             <div class="col-md-5">
                                 <div class="detail-asset-image-frame">
-                                    <img id="detailAssetImage" src="" alt="QR Barang" class="detail-asset-image detail-asset-image--qr">
+                                    <img id="detailAssetImage" src="" alt="Foto Barang" class="detail-asset-image">
                                 </div>
                             </div>
                             <div class="col-md-7">

@@ -159,6 +159,8 @@
                                                         {{-- Actions --}}
                                                         <div class="d-flex align-items-center gap-2 mt-auto pt-2 border-top border-light">
                                                             <button type="button" class="btn btn-sm btn-outline-secondary px-2.5 btn-detail-asset"
+                                                                data-bs-toggle="modal"
+                                                                data-bs-target="#detailAssetModal"
                                                                 data-barang-name="{{ $barang->nama_barang }}"
                                                                 data-barang-kode="{{ $barang->kode_barang }}"
                                                                 data-barang-kategori="{{ $barang->kategori->nama_kategori ?? '-' }}"

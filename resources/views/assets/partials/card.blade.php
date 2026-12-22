@@ -129,7 +129,7 @@
                                                 data-barang-harga="{{ 'Rp ' . number_format($barang->harga ?? 0, 0, ',', '.') }}"
                                                 data-barang-spec="{{ $barang->spesifikasi ?? 'Tidak ada spesifikasi.' }}"
                                                 data-barang-status="{{ $barang->status }}"
-                                                data-barang-image="{{ route('qr.generate', $barang->kode_barang) }}">
+                                                data-barang-image="{{ $barang->image_url }}">
                                                 <i class="bi bi-info-circle"></i>
                                                 <span>Detail</span>
                                             </button>

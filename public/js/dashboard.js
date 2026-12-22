@@ -319,13 +319,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
         let currentDetailBarangId = null;
         const detailModalElement = document.getElementById('detailAssetModal');
-        const detailModal = detailModalElement ? new bootstrap.Modal(detailModalElement) : null;
+        const detailModal = detailModalElement ? bootstrap.Modal.getOrCreateInstance(detailModalElement) : null;
 
-        document.querySelectorAll('.btn-detail-asset').forEach((button) => {
-            button.addEventListener('click', function () {
-                const status = this.getAttribute('data-barang-status');
+        if (detailModalElement) {
+            detailModalElement.addEventListener('show.bs.modal', (event) => {
+                const button = event.relatedTarget;
+                if (!button?.classList.contains('btn-detail-asset')) return;
+
+                const status = button.getAttribute('data-barang-status');
                 const statusBadge = document.getElementById('detailAssetStatus');
-                currentDetailBarangId = this.getAttribute('data-barang-id');
+                currentDetailBarangId = button.getAttribute('data-barang-id');
 
                 if (statusBadge) {
                     statusBadge.textContent = status === 'tersedia'
@@ -339,20 +342,19 @@ document.addEventListener('DOMContentLoaded', () => {
                             ? 'badge bg-warning text-dark px-2 py-1'
                             : 'badge bg-secondary px-2 py-1';
                 }
-                document.getElementById('detailAssetName').textContent = this.getAttribute('data-barang-name');
-                document.getElementById('detailAssetCode').textContent = this.getAttribute('data-barang-kode');
-                document.getElementById('detailAssetCategory').textContent = this.getAttribute('data-barang-kategori');
-                document.getElementById('detailAssetLocation').textContent = this.getAttribute('data-barang-lokasi');
-                document.getElementById('detailAssetTanggal').textContent = this.getAttribute('data-barang-tgl');
-                document.getElementById('detailAssetPrice').textContent = this.getAttribute('data-barang-harga');
-                document.getElementById('detailAssetSpec').textContent = this.getAttribute('data-barang-spec') || 'Tidak ada spesifikasi khusus.';
-                document.getElementById('detailAssetImage').src = this.getAttribute('data-barang-image');
+                document.getElementById('detailAssetName').textContent = button.getAttribute('data-barang-name');
+                document.getElementById('detailAssetCode').textContent = button.getAttribute('data-barang-kode');
+                document.getElementById('detailAssetCategory').textContent = button.getAttribute('data-barang-kategori');
+                document.getElementById('detailAssetLocation').textContent = button.getAttribute('data-barang-lokasi');
+                document.getElementById('detailAssetTanggal').textContent = button.getAttribute('data-barang-tgl');
+                document.getElementById('detailAssetPrice').textContent = button.getAttribute('data-barang-harga');
+                document.getElementById('detailAssetSpec').textContent = button.getAttribute('data-barang-spec') || 'Tidak ada spesifikasi khusus.';
+                document.getElementById('detailAssetImage').src = button.getAttribute('data-barang-image');
 
                 const borrowButton = document.getElementById('detailModalBorrowBtn');
                 if (borrowButton) borrowButton.classList.toggle('d-none', status !== 'tersedia');
-                detailModal?.show();
             });
-        });
+        }
 
         const detailModalBorrowButton = document.getElementById('detailModalBorrowBtn');
         if (detailModalBorrowButton) {
@@ -360,7 +362,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 detailModal?.hide();
                 const select = document.getElementById('borrowAsset');
                 if (select && currentDetailBarangId) select.value = currentDetailBarangId;
-                new bootstrap.Modal(document.getElementById('borrowAssetModal')).show();
+                bootstrap.Modal.getOrCreateInstance(document.getElementById('borrowAssetModal')).show();
             });
         }
 
@@ -368,7 +370,7 @@ document.addEventListener('DOMContentLoaded', () => {
             button.addEventListener('click', function () {
                 const select = document.getElementById('borrowAsset');
                 if (select) select.value = this.getAttribute('data-barang-id');
-                new bootstrap.Modal(document.getElementById('borrowAssetModal')).show();
+                bootstrap.Modal.getOrCreateInstance(document.getElementById('borrowAssetModal')).show();
             });
         });
     }
