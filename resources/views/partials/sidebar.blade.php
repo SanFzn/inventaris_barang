@@ -25,9 +25,9 @@
             <i class="bi bi-boxes me-2"></i>
             <span class="sidebar-link-label">{{ Auth::user()->isAdmin() ? 'Kelola Aset' : 'Daftar Aset' }}</span>
         </a>
-        <a class="nav-link {{ request()->routeIs('qr.index') ? 'active' : '' }}" href="{{ route('qr.index') }}" aria-label="Pindai dan Lacak QR" title="Pindai dan Lacak QR">
+        {{-- <a class="nav-link {{ request()->routeIs('qr.index') ? 'active' : '' }}" href="{{ route('qr.index') }}" aria-label="Pindai dan Lacak QR" title="Pindai dan Lacak QR">
             <i class="bi bi-qr-code-scan me-2"></i><span class="sidebar-link-label">Pindai dan Lacak QR</span>
-        </a>
+        </a> --}}
         @if (!Auth::user()->isAdmin())
             <a class="nav-link {{ request()->routeIs('loans.my') ? 'active' : '' }}" href="{{ route('loans.my') }}" aria-label="Peminjaman Saya" title="Peminjaman Saya">
                 <i class="bi bi-clock-history me-2"></i><span class="sidebar-link-label">Peminjaman Saya</span>

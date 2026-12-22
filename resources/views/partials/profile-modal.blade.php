@@ -139,7 +139,7 @@
                             </div>
                             <div class="mb-0">
                                 <label class="form-label">Role</label>
-                                <input type="text" class="form-control bg-light" value="{{ ucfirst(Auth::user()->role) }}" readonly>
+                                <input type="text" class="form-control bg-light" value="{{ ucfirst(Auth::user()->role) }}" readonly required>
                                 <div class="form-text">Role tidak dapat diubah.</div>
                             </div>
                         </form>
