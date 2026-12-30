@@ -301,21 +301,14 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('.asset-desc-input, textarea[name="spesifikasi"]').forEach(initWordCounter);
 
     if (document.body.dataset.page === 'dashboard') {
-        let returnFormId = null;
+        const returnForm = document.getElementById('confirmReturnForm');
         document.querySelectorAll('.btn-confirm-return').forEach((button) => {
             button.addEventListener('click', function () {
-                returnFormId = this.getAttribute('data-form-id');
+                returnForm.action = this.getAttribute('data-return-url');
                 document.getElementById('confirmReturnItemName').textContent = this.getAttribute('data-barang-name');
                 new bootstrap.Modal(document.getElementById('confirmReturnModal')).show();
             });
         });
-
-        const confirmReturnButton = document.getElementById('confirmReturnBtn');
-        if (confirmReturnButton) {
-            confirmReturnButton.addEventListener('click', () => {
-                if (returnFormId) document.getElementById(returnFormId).submit();
-            });
-        }
 
         let currentDetailBarangId = null;
         const detailModalElement = document.getElementById('detailAssetModal');

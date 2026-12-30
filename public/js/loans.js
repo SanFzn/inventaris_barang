@@ -13,17 +13,13 @@ document.addEventListener('DOMContentLoaded', () => {
         updateWordCount();
     }
 
-    let returnFormId = null;
+    const returnForm = document.getElementById('confirmReturnForm');
 
     document.querySelectorAll('.btn-confirm-return').forEach((button) => {
         button.addEventListener('click', function () {
-            returnFormId = this.getAttribute('data-form-id');
+            returnForm.action = this.getAttribute('data-return-url');
             document.getElementById('confirmReturnItemName').textContent = this.getAttribute('data-barang-name');
             new bootstrap.Modal(document.getElementById('confirmReturnModal')).show();
         });
-    });
-
-    document.getElementById('confirmReturnBtn').addEventListener('click', () => {
-        if (returnFormId) document.getElementById(returnFormId).submit();
     });
 });

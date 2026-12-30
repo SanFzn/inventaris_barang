@@ -46,5 +46,6 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::apiResource('lokasi', LokasiController::class)->except(['index', 'show']);
         Route::post('/peminjaman/{peminjaman}/setujui', [PeminjamanController::class, 'approve']);
         Route::post('/peminjaman/{peminjaman}/tolak', [PeminjamanController::class, 'reject']);
+        Route::get('/peminjaman/{peminjaman}/foto-pengembalian', [PeminjamanController::class, 'returnPhoto']);
     });
 });

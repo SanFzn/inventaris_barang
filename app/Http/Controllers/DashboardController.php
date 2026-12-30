@@ -39,6 +39,14 @@ class DashboardController extends Controller
             'barangRusak'           => Barang::whereIn('status', ['rusak', 'maintenance'])->count(),
             'peminjamanTerlambat'   => Peminjaman::where('status_pinjam', 'dipinjam')
                 ->whereNotNull('tgl_kembali')->where('tgl_kembali', '<', now())->count(),
+            'pengembalianTerbaru'  => $user->isAdmin()
+                ? Peminjaman::with(['user', 'barang'])
+                    ->where('status_pinjam', 'dikembalikan')
+                    ->whereNotNull('foto_pengembalian')
+                    ->latest('tgl_kembali')
+                    ->take(5)
+                    ->get()
+                : collect(),
             'barangTerbaru'         => $query->take(6)->get(),
             'barangUntukDipinjam'   => Barang::where('status', 'tersedia')->orderBy('nama_barang')->get(),
             'peminjamanAktif'       => $user->peminjaman()

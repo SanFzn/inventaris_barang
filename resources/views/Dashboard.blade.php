@@ -356,19 +356,33 @@
 
     {{-- Modal Konfirmasi Pengembalian --}}
     <div class="modal fade" id="confirmReturnModal" tabindex="-1" aria-labelledby="confirmReturnModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content border-0 shadow">
                 <div class="modal-header">
-                    <h2 class="modal-title h5 fw-bold" id="confirmReturnModalLabel"><i class="bi bi-box-arrow-in-down me-2 text-success"></i>Konfirmasi</h2>
+                    <h2 class="modal-title h5 fw-bold" id="confirmReturnModalLabel"><i class="bi bi-box-arrow-in-down me-2 text-success"></i>Pengembalian Barang</h2>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
                 </div>
-                <div class="modal-body">
-                    <p class="mb-0">Tandai barang <strong id="confirmReturnItemName"></strong> sudah dikembalikan?</p>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
-                    <button type="button" class="btn btn-success" id="confirmReturnBtn"><i class="bi bi-check-lg me-1"></i>Ya, Kembalikan</button>
-                </div>
+                <form id="confirmReturnForm" method="POST" enctype="multipart/form-data">
+                    @csrf
+                    <div class="modal-body">
+                        <p>Lengkapi bukti pengembalian <strong id="confirmReturnItemName"></strong>.</p>
+                        <div class="mb-3">
+                            <label for="returnLocation" class="form-label">Lokasi penyimpanan barang</label>
+                            <textarea id="returnLocation" name="lokasi_pengembalian" class="form-control" rows="3" maxlength="1000" required>{{ old('lokasi_pengembalian') }}</textarea>
+                            @error('lokasi_pengembalian')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
+                        </div>
+                        <div class="mb-3">
+                            <label for="returnPhoto" class="form-label">Foto barang</label>
+                            <input id="returnPhoto" name="foto_pengembalian" type="file" class="form-control" accept="image/jpeg,image/png,image/webp" capture="environment" required>
+                            <div class="form-text">JPG, PNG, atau WebP; maksimal 2 MB. Waktu pengembalian dicatat otomatis dalam WIB.</div>
+                            @error('foto_pengembalian')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn btn-success"><i class="bi bi-check-lg me-1"></i>Kirim Pengembalian</button>
+                    </div>
+                </form>
             </div>
         </div>
     </div>

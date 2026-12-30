@@ -73,14 +73,11 @@
                             @endif
                         </small>
                     </div>
-                    <form method="POST" action="{{ route('loans.return', $peminjaman->id_pinjam) }}" id="returnForm-{{ $peminjaman->id_pinjam }}">
-                        @csrf
-                        <button type="button" class="btn btn-sm btn-outline-success text-nowrap btn-confirm-return"
-                            data-form-id="returnForm-{{ $peminjaman->id_pinjam }}"
-                            data-barang-name="{{ $peminjaman->barang->nama_barang ?? 'Barang' }}">
-                            <i class="bi bi-box-arrow-in-down me-1"></i>Tandai Dikembalikan
-                        </button>
-                    </form>
+                    <button type="button" class="btn btn-sm btn-outline-success text-nowrap btn-confirm-return"
+                        data-return-url="{{ route('loans.return', $peminjaman->id_pinjam) }}"
+                        data-barang-name="{{ $peminjaman->barang->nama_barang ?? 'Barang' }}">
+                        <i class="bi bi-box-arrow-in-down me-1"></i>Tandai Dikembalikan
+                    </button>
                 </div>
             @empty
                 <div class="text-center py-4 text-muted">Tidak ada barang yang sedang Anda pinjam.</div>

@@ -59,6 +59,8 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/persetujuan/check-pending', [PeminjamanController::class, 'checkPending'])->name('approvals.checkPending');
         Route::post('/persetujuan/{peminjaman}/setujui', [PeminjamanController::class, 'approve'])->name('approvals.approve');
         Route::post('/persetujuan/{peminjaman}/tolak', [PeminjamanController::class, 'reject'])->name('approvals.reject');
+        Route::get('/laporan/peminjaman', [PeminjamanController::class, 'report'])->name('reports.loans');
+        Route::get('/peminjaman/{peminjaman}/foto-pengembalian', [PeminjamanController::class, 'returnPhoto'])->name('loans.return-photo');
 
         // QR Labels
         Route::get('/qr/labels', [BarangController::class, 'labels'])->name('qr.labels');

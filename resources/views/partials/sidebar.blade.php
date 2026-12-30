@@ -40,6 +40,9 @@
                     {{ $pendingApprovalsCount ?? 0 }}
                 </span>
             </a>
+            <a class="nav-link {{ request()->routeIs('reports.*') ? 'active' : '' }}" href="{{ route('reports.loans') }}" aria-label="Laporan Peminjaman" title="Laporan Peminjaman">
+                <i class="bi bi-file-earmark-text me-2"></i><span class="sidebar-link-label">Laporan Peminjaman</span>
+            </a>
             <a class="nav-link {{ request()->routeIs('users.*') ? 'active' : '' }}" href="{{ route('users.index') }}" aria-label="Kelola Pengguna" title="Kelola Pengguna">
                 <i class="bi bi-people me-2"></i><span class="sidebar-link-label">Kelola Pengguna</span>
             </a>

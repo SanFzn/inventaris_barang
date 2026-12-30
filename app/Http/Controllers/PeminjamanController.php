@@ -6,6 +6,7 @@ use App\Models\Barang;
 use App\Models\Peminjaman;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class PeminjamanController extends Controller
 {
@@ -31,6 +32,46 @@ class PeminjamanController extends Controller
             ->get();
 
         return view('approvals.index', compact('peminjamans'));
+    }
+
+    public function report(Request $request)
+    {
+        $filters = $request->validate([
+            'q' => 'nullable|string|max:100',
+            'status_pinjam' => 'nullable|in:menunggu,dipinjam,dikembalikan,ditolak',
+            'tanggal_mulai' => 'nullable|date_format:Y-m-d',
+            'tanggal_sampai' => 'nullable|date_format:Y-m-d|after_or_equal:tanggal_mulai',
+        ]);
+
+        $query = Peminjaman::with(['user', 'barang.kategori'])->latest('id_pinjam');
+
+        if (isset($filters['q']) && $filters['q'] !== '') {
+            $search = $filters['q'];
+            $query->where(function ($query) use ($search) {
+                $query->whereHas('user', function ($query) use ($search) {
+                    $query->where('username', 'like', "%{$search}%")
+                        ->orWhere('email', 'like', "%{$search}%");
+                })->orWhereHas('barang', function ($query) use ($search) {
+                    $query->where('nama_barang', 'like', "%{$search}%")
+                        ->orWhere('kode_barang', 'like', "%{$search}%");
+                });
+            });
+        }
+
+        if (!empty($filters['status_pinjam'])) {
+            $query->where('status_pinjam', $filters['status_pinjam']);
+        }
+        if (!empty($filters['tanggal_mulai'])) {
+            $query->whereDate('tgl_pinjam', '>=', $filters['tanggal_mulai']);
+        }
+        if (!empty($filters['tanggal_sampai'])) {
+            $query->whereDate('tgl_pinjam', '<=', $filters['tanggal_sampai']);
+        }
+
+        return view('reports.loans', [
+            'peminjamans' => $query->get(),
+            'filters' => $filters,
+        ]);
     }
 
     public function checkPending(Request $request)
@@ -151,24 +192,63 @@ class PeminjamanController extends Controller
             abort(403);
         }
 
-        return DB::transaction(function () use ($request, $peminjaman) {
-            if ($peminjaman->status_pinjam !== 'dipinjam') {
-                if (!$request->expectsJson()) {
-                    return redirect()->route('dashboard')->with('error', 'Peminjaman ini tidak sedang berjalan.');
+        $photoPath = null;
+
+        try {
+            return DB::transaction(function () use ($request, $peminjaman, &$photoPath) {
+                if ($peminjaman->status_pinjam !== 'dipinjam') {
+                    if (!$request->expectsJson()) {
+                        return redirect()->route('dashboard')->with('error', 'Peminjaman ini tidak sedang berjalan.');
+                    }
+                    return response()->json(['message' => 'Peminjaman ini tidak sedang berjalan.'], 422);
                 }
-                return response()->json(['message' => 'Peminjaman ini tidak sedang berjalan.'], 422);
+
+                $data = $request->validate([
+                    'lokasi_pengembalian' => 'required|string|max:1000',
+                    'foto_pengembalian' => 'required|image|mimes:jpg,jpeg,png,webp|max:2048',
+                ], [
+                    'lokasi_pengembalian.required' => 'Lokasi penyimpanan barang wajib diisi.',
+                    'foto_pengembalian.required' => 'Foto barang setelah dikembalikan wajib diunggah.',
+                    'foto_pengembalian.image' => 'File pengembalian harus berupa gambar.',
+                    'foto_pengembalian.mimes' => 'Format foto yang didukung: JPG, PNG, atau WebP.',
+                    'foto_pengembalian.max' => 'Ukuran foto maksimal 2 MB.',
+                ]);
+
+                $photoPath = $request->file('foto_pengembalian')->store('pengembalian', 'local');
+                if (!$photoPath) {
+                    abort(500, 'Foto pengembalian gagal disimpan.');
+                }
+
+                $peminjaman->update([
+                    'status_pinjam' => 'dikembalikan',
+                    'tgl_kembali' => now(),
+                    'lokasi_pengembalian' => $data['lokasi_pengembalian'],
+                    'foto_pengembalian' => $photoPath,
+                ]);
+                $peminjaman->barang()->update(['status' => 'tersedia']);
+                $peminjaman = $peminjaman->fresh()->load(['user', 'barang']);
+
+                return $request->expectsJson()
+                    ? response()->json($peminjaman)
+                    : redirect()->route('dashboard')->with('success', 'Barang berhasil ditandai sudah dikembalikan.');
+            });
+        } catch (\Throwable $exception) {
+            if ($photoPath) {
+                Storage::disk('local')->delete($photoPath);
             }
 
-            $peminjaman->update([
-                'status_pinjam' => 'dikembalikan',
-                'tgl_kembali' => now(),
-            ]);
-            $peminjaman->barang()->update(['status' => 'tersedia']);
-            $peminjaman = $peminjaman->fresh()->load(['user', 'barang']);
+            throw $exception;
+        }
+    }
 
-            return $request->expectsJson()
-                ? response()->json($peminjaman)
-                : redirect()->route('dashboard')->with('success', 'Barang berhasil ditandai sudah dikembalikan.');
-        });
+    public function returnPhoto(Peminjaman $peminjaman)
+    {
+        abort_unless(
+            $peminjaman->foto_pengembalian
+                && Storage::disk('local')->exists($peminjaman->foto_pengembalian),
+            404
+        );
+
+        return response()->file(Storage::disk('local')->path($peminjaman->foto_pengembalian));
     }
 }

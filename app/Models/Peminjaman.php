@@ -23,6 +23,8 @@ class Peminjaman extends Model
         'tgl_kembali',
         'status_pinjam',
         'keterangan',
+        'lokasi_pengembalian',
+        'foto_pengembalian',
     ];
 
     protected $casts = [

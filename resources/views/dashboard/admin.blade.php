@@ -87,3 +87,34 @@
         </div>
     </div>
 </section>
+
+<section class="mb-4">
+    <div class="card content-card">
+        <div class="card-body p-4">
+            <div class="mb-3">
+                <h2 class="h5 fw-bold mb-1">Pengembalian Terbaru</h2>
+                <p class="text-muted small mb-0">Foto, lokasi penyimpanan, dan waktu barang dikembalikan.</p>
+            </div>
+            @forelse ($pengembalianTerbaru as $peminjaman)
+                <div class="d-flex flex-column flex-md-row align-items-md-center gap-3 border-top py-3">
+                    <a href="{{ route('loans.return-photo', $peminjaman->id_pinjam) }}" target="_blank" rel="noopener">
+                        <img src="{{ route('loans.return-photo', $peminjaman->id_pinjam) }}"
+                            alt="Foto pengembalian {{ $peminjaman->barang->nama_barang ?? 'barang' }}"
+                            class="rounded object-fit-cover"
+                            style="width: 80px; height: 80px; object-fit: cover;">
+                    </a>
+                    <div>
+                        <div class="fw-semibold">{{ $peminjaman->barang->nama_barang ?? 'Barang tidak ditemukan' }}</div>
+                        <small class="text-muted d-block">Dikembalikan oleh {{ $peminjaman->user->name ?? 'Karyawan tidak ditemukan' }}</small>
+                        <small class="text-muted d-block">
+                            {{ $peminjaman->tgl_kembali ? $peminjaman->tgl_kembali->timezone('Asia/Jakarta')->format('d M Y, H:i') . ' WIB' : '-' }}
+                            &middot; {{ $peminjaman->lokasi_pengembalian ?: 'Lokasi tidak tersedia' }}
+                        </small>
+                    </div>
+                </div>
+            @empty
+                <p class="text-muted border-top pt-3 mb-0">Belum ada pengembalian dengan bukti foto.</p>
+            @endforelse
+        </div>
+    </div>
+</section>
